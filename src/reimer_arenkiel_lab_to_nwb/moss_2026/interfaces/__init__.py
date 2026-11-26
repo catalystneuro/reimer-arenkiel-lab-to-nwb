@@ -1,1 +1,1 @@
-from .moss_2026_imaging_interface import Moss2026ImagingInterface
+from .moss_2026_imaging_interface import Moss2026MesoscopeImagingInterface
