@@ -1,4 +1,27 @@
 # Notes concerning the moss_2026 conversion
+
+These notes were written for the first conversion of the dataset (then called embargo2024), from the data of
+sub-134 ses-22. The sections below the list describe the source data; the conversion changes made for DANDI:001170
+issue [#10](https://github.com/catalystneuro/reimer-arenkiel-lab-to-nwb/issues/10) are summarized here.
+
+* Fields of view. ScanImage stacks the three fields (ROIs) of the mesoscope acquisition from top to bottom in each
+  page, with fly-back rows between them (for sub-134 ses-22, 3 fields of 400 rows and 2 gaps of 50 rows in pages of
+  1300 rows). The first conversion split each page into three equal parts, so FOV2 and FOV3 were shifted by the
+  fly-back rows relative to the ROI masks, and every field included fly-back rows. The conversion now reads each field
+  with `roiextractors.ScanImageMultiROIImagingExtractor`, which crops the rows of each field from the ROI metadata of
+  the TIFF header, and stores the summary images and masks in the (columns, rows) axis order of the TwoPhotonSeries.
+* Frame count. In sub-134 ses-22, sub-141 ses-5 and sub-141 ses-8 two channels were active and only channel 1 was
+  saved. The first conversion counted the active channels and read half the frames; roiextractors 0.11 counts the
+  saved channels.
+* Timestamps. The raw imaging takes the frame times of `odor.OdorSync`, the clock of every other series, and the
+  fluorescence traces link to them.
+* Session start. The ScanImage epoch (wall-clock time of the first frame) minus the odor-clock time of the first frame.
+* Odor trials. `odor.OdorTrials` holds one row per valve opening of about 1 s. These rows are kept in the
+  `odor_valve_openings` table, and the trials table holds odor presentations: consecutive openings of one channel
+  merged into one interval.
+* Source folders. The TIFF files of sub-134 ses-22 are in the folder `2022-07-21_12-09-48`; the folder of each session
+  is listed in `moss_2026_metadata.yaml`.
+
 * subject and session description, datajoint database ([General](#general))
 * 2-photon imaging data, .tiff files with ScanImage format ([Raw Imaging](#raw-imaging))
 * segmentation data, datajoint database ([Segmentation](#segmentation))
@@ -23,7 +46,7 @@ Two-photon imaging was performed on a ThorLabs/Janelia 2P-RAM mesoscope. The las
 
 ### From dataset
 * Frame dimension: 120 x n_columns (variable n_columns dimension)
-    We divided the frame in three FOVs
+    The frame holds three FOVs separated by fly-back rows (see the summary at the top of these notes)
     ![alt text](frame_channel_1.png)
     ![alt text](frame_channel_2.png)
 * From dj --> only one channel used
