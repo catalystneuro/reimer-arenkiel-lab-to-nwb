@@ -1,18 +1,18 @@
 """Primary NWBConverter class for this dataset."""
 from neuroconv import NWBConverter
-from .interfaces.embargo2024_imaging_interface import Embargo2024ImagingInterface
-from reimer_arenkiel_lab_to_nwb.dj_utils import get_imaging_start_time, get_ophys_keys
+from .interfaces.moss_2026_imaging_interface import Moss2026ImagingInterface
+from reimer_arenkiel_lab_to_nwb.moss_2026.datajoint_utils import get_imaging_start_time, get_ophys_keys
 
-class Embargo2024NWBConverter(NWBConverter):
+class Moss2026NWBConverter(NWBConverter):
     """Primary conversion class for my extracellular electrophysiology dataset."""
 
     data_interface_classes = dict(
-        ImagingFOV1Channel1=Embargo2024ImagingInterface,
-        ImagingFOV2Channel1=Embargo2024ImagingInterface,
-        ImagingFOV3Channel1=Embargo2024ImagingInterface,
-        ImagingFOV1Channel2=Embargo2024ImagingInterface,
-        ImagingFOV2Channel2=Embargo2024ImagingInterface,
-        ImagingFOV3Channel2=Embargo2024ImagingInterface,
+        ImagingFOV1Channel1=Moss2026ImagingInterface,
+        ImagingFOV2Channel1=Moss2026ImagingInterface,
+        ImagingFOV3Channel1=Moss2026ImagingInterface,
+        ImagingFOV1Channel2=Moss2026ImagingInterface,
+        ImagingFOV2Channel2=Moss2026ImagingInterface,
+        ImagingFOV3Channel2=Moss2026ImagingInterface,
     )
 
     def temporally_align_data_interfaces(self, key: dict = None):

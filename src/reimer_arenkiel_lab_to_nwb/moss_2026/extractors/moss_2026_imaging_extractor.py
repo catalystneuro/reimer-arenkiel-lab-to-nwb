@@ -10,7 +10,7 @@ from roiextractors.multiimagingextractor import MultiImagingExtractor
 from roiextractors.extraction_tools import PathType, DtypeType, ArrayType
 
 
-class Embargo2024ImagingExtractor(ImagingExtractor):
+class Moss2026ImagingExtractor(ImagingExtractor):
     def __init__(
         self,
         folder_path: PathType,

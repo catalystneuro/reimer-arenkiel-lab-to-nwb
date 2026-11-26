@@ -3,10 +3,10 @@ from neuroconv.utils import FilePathType, FolderPathType
 from nwbinspector import inspect_all
 from nwbinspector.inspector_tools import save_report, format_messages
 from tqdm import tqdm
-from embargo2024_convert_session import session_to_nwb
+from moss_2026_convert_session import session_to_nwb
 import datajoint as dj
 
-from reimer_arenkiel_lab_to_nwb.dj_utils import get_session_keys
+from reimer_arenkiel_lab_to_nwb.moss_2026.datajoint_utils import get_session_keys
 
 def convert_all_sessions(
     data_dir_path: FilePathType,

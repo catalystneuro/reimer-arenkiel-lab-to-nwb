@@ -1,4 +1,4 @@
-# Notes concerning the embargo2024 conversion
+# Notes concerning the moss_2026 conversion
 * subject and session description, datajoint database ([General](#general))
 * 2-photon imaging data, .tiff files with ScanImage format ([Raw Imaging](#raw-imaging))
 * segmentation data, datajoint database ([Segmentation](#segmentation))

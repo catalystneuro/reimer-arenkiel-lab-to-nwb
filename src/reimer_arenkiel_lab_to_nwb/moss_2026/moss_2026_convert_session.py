@@ -7,8 +7,8 @@ from tqdm import tqdm
 from neuroconv.utils import load_dict_from_file, dict_deep_update
 from neuroconv.tools.nwb_helpers import configure_and_write_nwbfile
 
-from reimer_arenkiel_lab_to_nwb.embargo2024 import Embargo2024NWBConverter
-from reimer_arenkiel_lab_to_nwb.dj_utils import (
+from reimer_arenkiel_lab_to_nwb.moss_2026 import Moss2026NWBConverter
+from reimer_arenkiel_lab_to_nwb.moss_2026.datajoint_utils import (
     init_nwbfile,
     add_treadmill,
     add_subject,
@@ -42,10 +42,10 @@ def session_to_nwb(
     source_data = dict()
     conversion_options = dict()
 
-    ophys_metadata_path = Path(__file__).parent / "metadata" / "embargo2024_ophys_metadata.yaml"
+    ophys_metadata_path = Path(__file__).parent / "metadata" / "moss_2026_ophys_metadata.yaml"
     ophys_metadata = load_dict_from_file(ophys_metadata_path)
 
-    editable_metadata_path = Path(__file__).parent / "embargo2024_metadata.yaml"
+    editable_metadata_path = Path(__file__).parent / "moss_2026_metadata.yaml"
     editable_metadata = load_dict_from_file(editable_metadata_path)
 
     # ophys_keys include all the field, channel, and segmentation_method associated with this session. We will iterate over
@@ -69,7 +69,7 @@ def session_to_nwb(
         }
         photon_series_index += 1
 
-    converter = Embargo2024NWBConverter(source_data=source_data)
+    converter = Moss2026NWBConverter(source_data=source_data)
 
     converter.temporally_align_data_interfaces(key=key)
 

@@ -2,17 +2,17 @@ import datetime
 from pathlib import Path
 from neuroconv.datainterfaces.ophys.baseimagingextractorinterface import BaseImagingExtractorInterface
 from neuroconv.utils import FolderPathType
-from ..extractors.embargo2024_imaging_extractor import Embargo2024ImagingExtractor
+from ..extractors.moss_2026_imaging_extractor import Moss2026ImagingExtractor
 
 
-class Embargo2024ImagingInterface(BaseImagingExtractorInterface):
+class Moss2026ImagingInterface(BaseImagingExtractorInterface):
     """Interface for reading multi-file (buffered) TIFF files produced via ScanImage."""
 
     display_name = "ScanImage Single Plane Multi-File Imaging"
     associated_suffixes = (".tif",)
     info = "Interface for ScanImage multi-file (buffered) TIFF files."
 
-    Extractor = Embargo2024ImagingExtractor
+    Extractor = Moss2026ImagingExtractor
 
     def __init__(
         self,
