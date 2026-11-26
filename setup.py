@@ -4,7 +4,7 @@ from setuptools import setup, find_packages
 
 requirements_file_path = Path(__file__).parent / "requirements.txt"
 with open(requirements_file_path) as file:
-    install_requires = file.readlines()
+    install_requires = [line.strip() for line in file if line.strip()]
 
 with open("README.md", "r") as f:
     long_description = f.read()
@@ -21,6 +21,7 @@ setup(
     packages=find_packages(where="src"),
     package_dir={"": "src"},
     include_package_data=True,
-    python_requires=">=3.8",
+    python_requires=">=3.10",
     install_requires=install_requires,
+    extras_require={"test": ["pytest"]},
 )
