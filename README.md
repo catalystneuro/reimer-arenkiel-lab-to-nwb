@@ -1,12 +1,25 @@
 # reimer-arenkiel-lab-to-nwb
 
-NWB conversion scripts for Reimer-Arenkiel lab data to the [Neurodata Without Borders](https://nwb-overview.readthedocs.io/) data format.
+Conversion of the Reimer and Arenkiel labs' olfactory bulb imaging recordings to the
+[Neurodata Without Borders](https://nwb-overview.readthedocs.io/) (NWB) format, built on
+[NeuroConv](https://neuroconv.readthedocs.io/).
 
-The converted data are published as [DANDI:001170](https://dandiarchive.org/dandiset/001170).
+The `moss_2026` conversion covers mesoscale two-photon calcium imaging of olfactory bulb glomeruli in awake,
+head-fixed Thy1-GCaMP6f mice presented with odors (Baylor College of Medicine). The mice stand on a running wheel in
+front of a multi-channel olfactometer while a two-photon mesoscope images the dorsal surface of both olfactory bulbs
+in three tiled fields of view. Each NWB file holds one session: the raw imaging of the three fields, the glomerular
+ROIs with their fluorescence traces and summary images, the odor presentations, the running wheel, and the subject and
+device metadata. The sessions come from Moss et al. (2026),
+[Conserved post-odor dynamics in the olfactory systems of mice and locusts](https://doi.org/10.1016/j.isci.2026.115373),
+iScience, and Pirhayatifard et al. (2023),
+[Dense Odor Coding in the Mouse Olfactory Bulb](https://icml-compbio.github.io/2023/papers/WCBICML2023_paper122.pdf),
+ICML Workshop on Computational Biology. The files are shared in
+[DANDI:001170](https://dandiarchive.org/dandiset/001170).
 
 ## Installation
 
-The package is not on PyPI. Install it from GitHub, preferably in a conda environment:
+Install [git](https://github.com/git-guides/install-git) and [conda](https://docs.conda.io/en/latest/miniconda.html),
+then, from a terminal:
 
 ```bash
 git clone https://github.com/catalystneuro/reimer-arenkiel-lab-to-nwb
@@ -15,67 +28,80 @@ conda env create --file make_env.yml
 conda activate reimer_arenkiel_lab_to_nwb_env
 ```
 
-Or with pip only:
+This creates a conda environment with the package installed in editable mode, with the pinned versions of
+`requirements.txt` and the test dependencies, so that changes to the code and metadata files apply without installing
+again. Without conda, use Python 3.10 or later and run `pip install --editable ".[test]"` in the cloned folder. Run
+the tests with `pytest tests`.
+
+The lab's pipeline uses the DataJoint 0.x API, so `datajoint` is pinned to 0.14.9. Do not upgrade it to 2.x.
+
+## Quick start
+
+The conversion reads the lab's DataJoint database and the raw files of each scan. Set the database connection in the
+environment before running it (see the [DataJoint documentation](https://docs.datajoint.com/)):
 
 ```bash
-git clone https://github.com/catalystneuro/reimer-arenkiel-lab-to-nwb
-cd reimer-arenkiel-lab-to-nwb
-pip install -e ".[test]"
+export DJ_HOST=<database host>
+export DJ_USER=<user>
+export DJ_PASS=<password>
 ```
 
-Both install the package in [editable mode](https://pip.pypa.io/en/stable/cli/pip_install/#editable-installs) with the pinned versions of `requirements.txt`. Run the tests with `pytest tests`.
+Keep the credentials out of the repository: set them in the environment, or in a `dj_local_conf.json` outside the
+cloned folder.
 
-## The moss_2026 conversion
-
-This conversion produces DANDI:001170: mesoscale two-photon calcium imaging of olfactory bulb glomeruli in awake mice presented with odors, from Moss et al. (2026), [Conserved post-odor dynamics in the olfactory systems of mice and locusts](https://doi.org/10.1016/j.isci.2026.115373), iScience, and Pirhayatifard et al. (2023), [Dense Odor Coding in the Mouse Olfactory Bulb](https://icml-compbio.github.io/2023/papers/WCBICML2023_paper122.pdf), ICML Workshop on Computational Biology.
-
-The raw imaging comes from the ScanImage TIFF files. Everything else comes from the lab's DataJoint pipeline, which the conversion reads directly, so it needs access to the lab's database (see the [DataJoint documentation](https://docs.datajoint.com/) for the connection settings).
-
-Convert one session, or the sessions downloaded for a stub test:
-
-```bash
-python src/reimer_arenkiel_lab_to_nwb/moss_2026/moss_2026_convert_session.py
-```
-
-Convert all sessions and write an NWB Inspector report:
+Then set the data folder and the output folder in the `if __name__ == "__main__":` block of each script, and run:
 
 ```bash
 python src/reimer_arenkiel_lab_to_nwb/moss_2026/moss_2026_convert_all_sessions.py
+python src/reimer_arenkiel_lab_to_nwb/moss_2026/moss_2026_check_nwbfile.py <output folder>/sub-134_ses-22.nwb
 ```
 
-Check converted files (frame counts, timestamps, the overlay of the ROIs on the raw imaging, metadata):
+The first writes one NWB file per session to the output folder and an NWB Inspector report next to them; the second
+checks a converted file: frame counts, timestamps, and the overlay of the ROIs on the raw imaging.
 
-```bash
-python src/reimer_arenkiel_lab_to_nwb/moss_2026/moss_2026_check_nwbfile.py path/to/file.nwb
-```
+## Documentation
 
-## Repository structure
+The conversion pipeline in general, in [docs/](docs/):
+
+- [The conversion pipeline](docs/conversion_pipeline.md): NWB, NeuroConv, the parts of a conversion and the steps
+  from recordings to DANDI.
+- [Building a new conversion pipeline](docs/new_conversion_pipeline.md): converting another experiment to NWB.
+
+The Moss 2026 conversion, in [moss_2026/docs/](src/reimer_arenkiel_lab_to_nwb/moss_2026/docs/):
+
+- [Data organization](src/reimer_arenkiel_lab_to_nwb/moss_2026/docs/data_organization.md): the experiment, the
+  DataJoint tables, the raw files of a scan and the sessions.
+- [Data streams](src/reimer_arenkiel_lab_to_nwb/moss_2026/docs/data_streams.md): each data stream, where it comes
+  from, and how the clocks of the rigs are aligned.
+- [DANDI staging](src/reimer_arenkiel_lab_to_nwb/moss_2026/docs/dandi_staging.md): organizing, validating and
+  uploading the files.
+
+The notebook [tutorial.ipynb](src/reimer_arenkiel_lab_to_nwb/moss_2026/tutorial/tutorial.ipynb) streams a session
+from DANDI and shows each data stream (see [tutorial/README.md](src/reimer_arenkiel_lab_to_nwb/moss_2026/tutorial/README.md)).
+
+## Repository layout
 
 ```text
-reimer-arenkiel-lab-to-nwb/
-├── make_env.yml
-├── requirements.txt
-├── setup.py
-├── tests/
-│   └── test_moss_2026.py
-└── src/reimer_arenkiel_lab_to_nwb/moss_2026/
-    ├── interfaces/moss_2026_imaging_interface.py
-    ├── notes/moss_2026_notes.md
-    ├── tutorial/tutorial.ipynb
-    ├── datajoint_utils.py
-    ├── odor_trials.py
-    ├── moss_2026_check_nwbfile.py
-    ├── moss_2026_convert_all_sessions.py
-    ├── moss_2026_convert_session.py
-    └── moss_2026_metadata.yaml
+src/reimer_arenkiel_lab_to_nwb/moss_2026/
+├── moss_2026_convert_session.py        conversion of one session
+├── moss_2026_convert_all_sessions.py   conversion of all sessions, with the NWB Inspector report
+├── moss_2026_check_nwbfile.py          checks of a converted file
+├── datajoint_utils.py                  reads the DataJoint tables of a session and adds them to the file
+├── odor_trials.py                      merges valve openings into odor presentations
+├── optional_streams.py                 the recorded streams that the paper does not use, switchable one by one
+├── interfaces/                         data interfaces (mesoscope fields, behavior rig, odor rig) and the rig clocks
+├── moss_2026_metadata.yaml             experiment, devices, imaging planes, subjects and sessions
+├── docs/                               documentation of this conversion
+└── tutorial/                           example notebook
+docs/                                   documentation of the conversion pipeline in general
+tests/                                  tests that need neither the database nor the raw files
 ```
 
-* `moss_2026_convert_session.py`: converts one session.
-* `moss_2026_convert_all_sessions.py`: converts every session and runs NWB Inspector.
-* `moss_2026_check_nwbfile.py`: checks a converted file.
-* `moss_2026_metadata.yaml`: file, device, imaging and subject metadata, and one entry per session with its source folder, protocol and the dataset of the paper it matches.
-* `interfaces/moss_2026_imaging_interface.py`: reads one field of view of the ScanImage mesoscope acquisition.
-* `datajoint_utils.py`: reads the subject, treadmill, respiration, odor trials, summary images, ROIs and fluorescence traces from DataJoint.
-* `odor_trials.py`: merges the single valve openings of the source into odor presentations.
-* `notes/moss_2026_notes.md`: notes on the source data.
-* `tutorial/tutorial.ipynb`: how to stream and read the published files.
+## Citation
+
+If you use these files, please cite the papers above, and [NeuroConv](https://github.com/catalystneuro/neuroconv) and
+[NWB](https://www.nwb.org/) for the conversion.
+
+## License
+
+See [LICENSE](LICENSE).
