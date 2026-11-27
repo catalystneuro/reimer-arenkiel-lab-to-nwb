@@ -13,7 +13,10 @@ from reimer_arenkiel_lab_to_nwb.moss_2026.interfaces import (
     Moss2026RawRespirationInterface,
     Moss2026TemperatureInterface,
 )
-from reimer_arenkiel_lab_to_nwb.moss_2026.interfaces.behavior_rig_interfaces import get_behavior_frame_times
+from reimer_arenkiel_lab_to_nwb.moss_2026.interfaces.behavior_rig_interfaces import (
+    get_behavior_frame_times,
+    read_camera_times,
+)
 from reimer_arenkiel_lab_to_nwb.moss_2026.interfaces.clocks import (
     COUNTER_FREQUENCY,
     COUNTER_PERIOD,
@@ -157,6 +160,32 @@ def test_pid_interface_checks_lengths_and_adds_its_device():
     nwbfile = make_nwbfile()
     interface.add_to_nwbfile(nwbfile=nwbfile, metadata=interface.get_metadata())
     assert "photoionization_detector" in nwbfile.acquisition and "pid" in nwbfile.devices
+
+
+def test_read_camera_times_completes_a_short_hdf5_file_from_the_raw_stream(tmp_path):
+    # As in sub-148 ses-3: the HDF5 file holds one frame time fewer than the video has frames.
+    frame_times = 100.0 + np.arange(6) / 20
+    counter = to_counter(frame_times)
+    packet_stamps = np.repeat(to_counter([100.2, 100.4]), 2000)  # two packets of 2000 samples
+    analog = np.vstack([np.zeros((4, 4000)), packet_stamps])
+    with h5py.File(tmp_path / "1_1_00001_beh_%d.h5", "w", driver="family", memb_size=2**31) as file:
+        file.attrs["AS_channelNames"] = np.bytes_(b"Photodiode, ScanImageFrameSync, LaserPower, AudioStimWindow, Time")
+        file.create_dataset("Analog Signals", data=analog)
+        file.create_dataset("videotimestamps", data=np.vstack([counter[:5], np.zeros(5)]))
+    behavior_file_path = tmp_path / "1_1_00001_beh_0.h5"
+    with pytest.raises(ValueError, match="no 1_1_00001_beh_im.bin to complete them"):
+        read_camera_times(behavior_file_path, "videotimestamps", num_frames=6)
+
+    # The raw stream: frame index, counter and wall-clock time per frame, one frame further than the video.
+    raw = np.column_stack([np.arange(7.0), to_counter(100.0 + np.arange(7) / 20), np.zeros(7)])
+    raw.astype("<f8").tofile(tmp_path / "1_1_00001_beh_im.bin")
+    assert np.allclose(read_camera_times(behavior_file_path, "videotimestamps", num_frames=6), frame_times)
+    assert len(read_camera_times(behavior_file_path, "videotimestamps", num_frames=5)) == 5
+
+    raw[2, 1] += 1.0  # a raw stream that does not start with the HDF5 values
+    raw.astype("<f8").tofile(tmp_path / "1_1_00001_beh_im.bin")
+    with pytest.raises(ValueError, match="does not continue"):
+        read_camera_times(behavior_file_path, "videotimestamps", num_frames=6)
 
 
 def test_get_optional_stream_interfaces_warns_about_missing_files(behavior_file_path):

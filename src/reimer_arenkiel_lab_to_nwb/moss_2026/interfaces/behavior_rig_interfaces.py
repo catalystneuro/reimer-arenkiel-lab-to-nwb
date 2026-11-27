@@ -85,6 +85,35 @@ def read_stream_times(file_path: str | Path, dataset_name: str, counter_row: int
     return counter_to_seconds(counter, reference=sampling.reference_counter)
 
 
+CAMERA_BIN_FILE_SUFFIXES = {"videotimestamps": "_beh_im.bin", "videotimestamps_posture": "_beh_im_1.bin"}
+
+
+def read_camera_times(file_path: str | Path, dataset_name: str, num_frames: int) -> np.ndarray:
+    """The times, on the behavior clock, of the `num_frames` frames of a camera.
+
+    In sub-125 ses-1 and sub-148 ses-3 the behavior HDF5 file ends before the raw LabVIEW streams, and holds one frame
+    time fewer than the video has frames. The camera's raw stream (``<scan>_beh_im.bin`` or ``_beh_im_1.bin``: per
+    frame, the frame index, the counter and the wall-clock time, as little-endian float64) starts with the same values
+    and goes on, so the missing times are taken from it.
+    """
+    file_path = Path(file_path)
+    sampling = get_analog_sampling(str(file_path))
+    with open_split_hdf5(file_path) as file:
+        counter = file[dataset_name][0, :]
+    if len(counter) < num_frames:
+        bin_file_path = file_path.with_name(file_path.name.replace("_beh_0.h5", CAMERA_BIN_FILE_SUFFIXES[dataset_name]))
+        if not bin_file_path.exists():
+            raise ValueError(
+                f"{file_path.name} has {len(counter)} times in '{dataset_name}' for {num_frames} frames, and there is "
+                f"no {bin_file_path.name} to complete them."
+            )
+        raw_counter = np.fromfile(bin_file_path, dtype="<f8").reshape(-1, 3)[:, 1]
+        if len(raw_counter) < num_frames or not np.array_equal(raw_counter[: len(counter)], counter):
+            raise ValueError(f"{bin_file_path.name} does not continue the frame times of '{dataset_name}'.")
+        counter = raw_counter[:num_frames]
+    return counter_to_seconds(counter, reference=sampling.reference_counter)
+
+
 class _SplitHDF5RowIterator(GenericDataChunkIterator):
     """Iterate over one row of a dataset of a split HDF5 file, so that long signals are written without loading them."""
 
@@ -250,7 +279,9 @@ class Moss2026BehaviorCameraInterface(ExternalVideoInterface):
         self.source_data.update(
             behavior_file_path=str(behavior_file_path), timestamps_dataset_name=timestamps_dataset_name
         )
-        self._behavior_timestamps = read_stream_times(behavior_file_path, timestamps_dataset_name, counter_row=0)
+        self._behavior_timestamps = read_camera_times(
+            behavior_file_path, timestamps_dataset_name, num_frames=self._get_header_frame_counts()[0]
+        )
         if len(self._behavior_timestamps) == 0:
             raise ValueError(f"{behavior_file_path} has no frame times in '{timestamps_dataset_name}'.")
 
@@ -313,7 +344,9 @@ class Moss2026PupilTrackingInterface(DeepLabCutInterface):
         """
         super().__init__(file_path=file_path, verbose=verbose)
         self.source_data.update(behavior_file_path=str(behavior_file_path))
-        self._behavior_timestamps = read_stream_times(behavior_file_path, "videotimestamps", counter_row=0)
+        self._behavior_timestamps = read_camera_times(
+            behavior_file_path, "videotimestamps", num_frames=len(self._read_animal_dataframe())
+        )
 
     def get_metadata(self) -> DeepDict:
         metadata = super().get_metadata()

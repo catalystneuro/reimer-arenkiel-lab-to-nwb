@@ -109,7 +109,10 @@ the timestamps of `_beh_1.avi` "posture". In sub-1716 ses-1
 The `.bin` files are the raw streams that LabVIEW wrote before the HDF5 file. `_beh_wh.bin` and `_beh_im*.bin` hold
 the same values as `Wheel` and the camera timestamps. `_beh_pd.bin` holds the analog inputs from the second packet on,
 and a sixth, unlabeled channel that the HDF5 file does not have. In sub-125 ses-1 and sub-148 ses-3 the `.bin` files
-continue after the end of the HDF5 file, by about 410 s and 175 s. `_beh_vid*.bin` are NI-Vision image dumps.
+continue after the end of the HDF5 file, by about 410 s and 175 s, and each video has one frame more than the HDF5
+file has frame times. The conversion takes the time of that frame from `_beh_im.bin` or `_beh_im_1.bin`
+(`read_camera_times`), after checking that the file starts with the frame times of the HDF5 file. `_beh_vid*.bin` are
+NI-Vision image dumps.
 
 ### Odor rig files
 
