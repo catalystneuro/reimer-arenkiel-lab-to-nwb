@@ -10,7 +10,7 @@ from pynwb.ophys import OpticalChannel, TwoPhotonSeries
 
 from neuroconv.utils import dict_deep_update
 
-from reimer_arenkiel_lab_to_nwb.moss_2026.datajoint_utils import get_pixel_mask
+from reimer_arenkiel_lab_to_nwb.moss_2026.datajoint_reader import get_pixel_mask
 from reimer_arenkiel_lab_to_nwb.moss_2026.interfaces.moss_2026_imaging_interface import get_field_geometry
 from reimer_arenkiel_lab_to_nwb.moss_2026.moss_2026_check_nwbfile import get_best_row_offset
 from reimer_arenkiel_lab_to_nwb.moss_2026.moss_2026_convert_session import (
@@ -84,9 +84,10 @@ def test_metadata_file_covers_every_session():
     metadata = load_dict_from_file(METADATA_FILE_PATH)
     assert len(metadata["Sessions"]) == 12
     for session_name, session_info in metadata["Sessions"].items():
+        # YAML reads an unquoted key such as 134_22 as the integer 13422.
+        assert isinstance(session_name, str), session_name
         assert session_info["protocol"] in metadata["SessionDescriptions"], session_name
-        # YAML reads an unquoted folder name such as 148_3_1 as the integer 14831.
-        assert isinstance(session_info["source_folder"], str), session_name
+        assert ("paper_dataset" in session_info) == ("num_rois" in session_info), session_name
         assert get_session_description(session_info, metadata["SessionDescriptions"])
     # The YAML anchors give the three fields the same plane metadata, each with its own name.
     planes = metadata["Ophys"]["ImagingPlanes"]

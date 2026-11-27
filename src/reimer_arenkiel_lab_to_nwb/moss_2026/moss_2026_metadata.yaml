@@ -93,25 +93,24 @@ Subjects:
   "148": *moss_2026_mouse
   "149": *moss_2026_mouse
 
-# One entry per session, by "<animal_id>_<session>".
-# source_folder: the folder of the TIFF files on the shared Drive, quoted so YAML reads it as text.
-# protocol: block or random order.
-# paper_dataset: the dataset of Table 1 in Moss et al. (2026) with the same number of ROIs, when there is one.
-#   Table 1 puts the 318-ROI dataset under mouse 4 with the 219-ROI one (sub-149); the lab's records put it under
-#   mouse 148.
+# One entry per session, by "<animal_id>_<session>". A session of odor.MesoMatch needs an entry to be converted.
+# protocol: block or random order (see SessionDescriptions).
+# paper_dataset: the dataset of Table 1 in Moss et al. (2026) with the same number of ROIs, when there is one, and
+#   num_rois that number. Table 1 puts the 318-ROI dataset under mouse 4 with the 219-ROI one (sub-149); the lab's
+#   records put it under mouse 148.
 Sessions:
-  "124_3": {source_folder: "124_3_1", protocol: random}
-  "125_1": {source_folder: "125_1_1", protocol: random}
-  "126_1": {source_folder: "126_1_1", protocol: random, paper_dataset: m7 s1, num_rois: 323}
-  "134_6": {source_folder: "134_6_1", protocol: random, paper_dataset: m8 s1, num_rois: 306}
-  "134_22": {source_folder: "2022-07-21_12-09-48", protocol: block, paper_dataset: m1 s1, num_rois: 73}
-  "141_1": {source_folder: "141_1_1", protocol: block, paper_dataset: m2 s1, num_rois: 210}
-  "141_5": {source_folder: "141_5_1", protocol: block, paper_dataset: m2 s2, num_rois: 153}
-  "141_8": {source_folder: "141_8_1", protocol: block, paper_dataset: m2 s3, num_rois: 198}
-  "148_2": {source_folder: "148_2_1", protocol: block, paper_dataset: m3 s1, num_rois: 286}
-  "148_3": {source_folder: "148_3_1", protocol: block, paper_dataset: m4 s2, num_rois: 318}
-  "149_1": {source_folder: "149_1_2", protocol: block, paper_dataset: m4 s1, num_rois: 219}
-  "1716_1": {source_folder: "1716_1_1", protocol: random}
+  "124_3": {protocol: random}
+  "125_1": {protocol: random}
+  "126_1": {protocol: random, paper_dataset: m7 s1, num_rois: 323}
+  "134_6": {protocol: random, paper_dataset: m8 s1, num_rois: 306}
+  "134_22": {protocol: block, paper_dataset: m1 s1, num_rois: 73}
+  "141_1": {protocol: block, paper_dataset: m2 s1, num_rois: 210}
+  "141_5": {protocol: block, paper_dataset: m2 s2, num_rois: 153}
+  "141_8": {protocol: block, paper_dataset: m2 s3, num_rois: 198}
+  "148_2": {protocol: block, paper_dataset: m3 s1, num_rois: 286}
+  "148_3": {protocol: block, paper_dataset: m4 s2, num_rois: 318}
+  "149_1": {protocol: block, paper_dataset: m4 s1, num_rois: 219}
+  "1716_1": {protocol: random}
 
 SessionDescriptions:
   block:

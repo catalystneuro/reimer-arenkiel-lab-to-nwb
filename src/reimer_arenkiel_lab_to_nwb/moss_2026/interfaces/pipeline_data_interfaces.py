@@ -1,0 +1,245 @@
+"""Interfaces for the data the lab's pipeline computed: segmentation, odor trials, wheel and respiration.
+
+They take the plain data of a `SessionData` (see ``session_data.py``), so the same code writes the data whatever
+source a reader took them from.
+"""
+
+import numpy as np
+from neuroconv import BaseDataInterface
+from neuroconv.tools.nwb_helpers import get_module
+from pynwb import NWBFile, TimeSeries
+from pynwb.base import Images
+from pynwb.epoch import TimeIntervals
+from pynwb.image import GrayscaleImage
+from pynwb.ophys import Fluorescence, ImageSegmentation, RoiResponseSeries
+
+from ..odor_trials import group_valve_openings, normalize_odorant_name
+from ..session_data import FieldData, RespirationData, TreadmillData
+
+UNLISTED_ODORANT = "not listed in odor.OdorConfig"
+
+VALVE_COLUMN_DESCRIPTIONS = dict(
+    channel="The olfactometer channel that delivered the odorant.",
+    odorant=(
+        "The odorant of the channel in odor.OdorConfig, in lower case, with '2-methypyrazine' corrected to "
+        f"'2-methylpyrazine'. 'empty' is the channel without odorant. '{UNLISTED_ODORANT}' marks a channel that "
+        "odor.OdorConfig does not list for the recording."
+    ),
+    concentration=(
+        "The concentration of the odorant in odor.OdorConfig, which stores it with two decimals and without a unit, so "
+        "0.0 can stand for a value below 0.005. The Methods of Moss et al. (2026) give the odors of the block protocol "
+        "as 10% by volume in mineral oil, stored as 0.1. NaN for a channel that odor.OdorConfig does not list."
+    ),
+    solution_date="The date the odorant solution was made, empty for a channel that odor.OdorConfig does not list.",
+)
+
+
+class Moss2026SegmentationInterface(BaseDataInterface):
+    """The ROIs, fluorescence traces and summary images of one field of view and channel."""
+
+    display_name = "Moss 2026 segmentation"
+    info = "Glomerular ROIs, their fluorescence traces and the average and correlation images of one field."
+
+    def __init__(self, field_data: FieldData, frame_times: np.ndarray, verbose: bool = False):
+        """
+        Parameters
+        ----------
+        field_data : FieldData
+        frame_times : np.ndarray
+            The time of each imaging frame, the times of the traces when the raw imaging of the field is not in the
+            file or has fewer frames.
+        verbose : bool, default: False
+        """
+        self.field_data = field_data
+        self.frame_times = np.asarray(frame_times)
+        super().__init__(verbose=verbose)
+
+    def add_to_nwbfile(self, nwbfile: NWBFile, metadata: dict, stub_test: bool = False) -> None:
+        data = self.field_data
+        field_name = f"FOV{data.field}_channel{data.channel}"
+        ophys_module = get_module(nwbfile, name="ophys", description="Processed optical physiology data.")
+
+        for image_type, image in (("average", data.average_image), ("correlation", data.correlation_image)):
+            container_name = f"{image_type}_images"
+            if container_name not in ophys_module.data_interfaces:
+                ophys_module.add(
+                    Images(
+                        name=container_name,
+                        description=(
+                            f"The {image_type} image of each field, from meso.SummaryImages.{image_type.capitalize()} "
+                            "of the lab's pipeline, in the (columns, rows) axis order of the raw imaging."
+                        ),
+                    )
+                )
+            ophys_module[container_name].add_image(
+                GrayscaleImage(
+                    name=f"{image_type}_image_{field_name}",
+                    description=f"{image_type.capitalize()} image of FOV{data.field}, channel {data.channel}.",
+                    data=np.asarray(image, dtype="float32"),
+                )
+            )
+
+        if "image_segmentation" not in ophys_module.data_interfaces:
+            ophys_module.add(ImageSegmentation(name="image_segmentation"))
+        plane_segmentation = ophys_module["image_segmentation"].create_plane_segmentation(
+            name=f"plane_segmentation_{field_name}",
+            description=(
+                f"Glomerular ROIs of FOV{data.field}, channel {data.channel}, drawn by hand in the lab's pipeline "
+                "(meso.Segmentation.Mask). Pixel x is the column and y the row of the field."
+            ),
+            imaging_plane=nwbfile.imaging_planes[f"imaging_plane_FOV{data.field}"],
+        )
+        for pixel_mask in data.pixel_masks:
+            plane_segmentation.add_roi(pixel_mask=pixel_mask)
+
+        traces = np.asarray(data.traces, dtype="float32")
+        photon_series_name = f"two_photon_series_{field_name}"
+        photon_series = nwbfile.acquisition.get(photon_series_name)
+        if photon_series is not None and photon_series.timestamps is not None and len(photon_series.timestamps) == len(
+            traces
+        ):
+            timestamps = photon_series
+        else:
+            if len(traces) > len(self.frame_times):
+                raise ValueError(
+                    f"{field_name} has {len(traces)} trace samples but only {len(self.frame_times)} frame times."
+                )
+            timestamps = self.frame_times[: len(traces)]
+
+        if "fluorescence" not in ophys_module.data_interfaces:
+            ophys_module.add(Fluorescence(name="fluorescence"))
+        ophys_module["fluorescence"].add_roi_response_series(
+            RoiResponseSeries(
+                name=f"fluorescence_{field_name}",
+                description=(
+                    f"Fluorescence of the ROIs of FOV{data.field}, channel {data.channel}, as the lab's pipeline "
+                    "extracted it (meso.Fluorescence.Trace). It is not converted to dF/F, filtered or normalized; "
+                    "the analysis of Moss et al. (2026) converts it to dF/F and median filters it."
+                ),
+                data=traces,
+                unit="n.a.",
+                timestamps=timestamps,
+                rois=plane_segmentation.create_roi_table_region(region=slice(None), description="All ROIs."),
+            )
+        )
+
+
+class Moss2026OdorTrialsInterface(BaseDataInterface):
+    """The odor presentations, and the single valve openings they are made of."""
+
+    display_name = "Moss 2026 odor trials"
+    info = "Olfactometer valve openings and the odor presentations they form."
+
+    def __init__(self, valve_openings: list[dict], verbose: bool = False):
+        """
+        Parameters
+        ----------
+        valve_openings : list of dict
+            One dict per opening of one olfactometer channel, with start_time, stop_time, channel, odorant,
+            concentration and solution_date. An odorant of None marks a channel the source does not list.
+        verbose : bool, default: False
+        """
+        self.valve_openings = sorted(
+            (
+                dict(
+                    start_time=float(opening["start_time"]),
+                    stop_time=float(opening["stop_time"]),
+                    channel=int(opening["channel"]),
+                    odorant=(
+                        UNLISTED_ODORANT if opening["odorant"] is None else normalize_odorant_name(opening["odorant"])
+                    ),
+                    concentration=np.nan if opening["concentration"] is None else float(opening["concentration"]),
+                    solution_date="" if opening["solution_date"] is None else str(opening["solution_date"]),
+                )
+                for opening in valve_openings
+            ),
+            key=lambda opening: opening["start_time"],
+        )
+        super().__init__(verbose=verbose)
+
+    def add_to_nwbfile(self, nwbfile: NWBFile, metadata: dict) -> None:
+        valve_table = TimeIntervals(
+            name="odor_valve_openings",
+            description=(
+                "One row per opening of one olfactometer channel (odor.OdorTrials), about 1 s long. Consecutive "
+                "openings of the same channel make up one odor presentation in the trials table."
+            ),
+        )
+        for name, description in VALVE_COLUMN_DESCRIPTIONS.items():
+            valve_table.add_column(name=name, description=description)
+        for opening in self.valve_openings:
+            valve_table.add_row(**opening)
+        nwbfile.add_time_intervals(valve_table)
+
+        nwbfile.trials = TimeIntervals(
+            name="trials",
+            description=(
+                "One row per odor presentation: consecutive openings of the same olfactometer channel in "
+                "odor_valve_openings, each starting within 0.1 s of the end of the previous one, merged into one "
+                "interval. More than one channel can be open at the same time, so presentations can overlap."
+            ),
+        )
+        for name, description in VALVE_COLUMN_DESCRIPTIONS.items():
+            nwbfile.add_trial_column(name=name, description=description)
+        nwbfile.add_trial_column(
+            name="num_valve_openings", description="The number of rows of odor_valve_openings in this presentation."
+        )
+        for presentation in group_valve_openings(self.valve_openings):
+            nwbfile.add_trial(**presentation)
+
+
+class Moss2026TreadmillInterface(BaseDataInterface):
+    """The position and velocity of the running wheel."""
+
+    display_name = "Moss 2026 wheel"
+    info = "Running wheel position (encoder counts) and velocity."
+
+    def __init__(self, treadmill_data: TreadmillData, verbose: bool = False):
+        self.treadmill_data = treadmill_data
+        super().__init__(verbose=verbose)
+
+    def add_to_nwbfile(self, nwbfile: NWBFile, metadata: dict, stub_test: bool = False) -> None:
+        data = self.treadmill_data
+        num_samples = min(len(data.position), 1000) if stub_test else len(data.position)
+        position = TimeSeries(
+            name="treadmill_position",
+            description=data.position_description,
+            data=np.asarray(data.position)[:num_samples],
+            timestamps=np.asarray(data.timestamps)[:num_samples],
+            unit="counts",
+        )
+        nwbfile.add_acquisition(position)
+        behavior_module = get_module(nwbfile, name="behavior", description="Processed behavioral data.")
+        behavior_module.add(
+            TimeSeries(
+                name="treadmill_velocity",
+                description=data.velocity_description,
+                data=np.asarray(data.velocity)[:num_samples],
+                timestamps=position,
+                unit="n.a.",
+            )
+        )
+
+
+class Moss2026RespirationInterface(BaseDataInterface):
+    """A respiration trace of the lab's pipeline."""
+
+    display_name = "Moss 2026 respiration"
+    info = "The respiration trace of odor.Respiration."
+
+    def __init__(self, respiration_data: RespirationData, verbose: bool = False):
+        self.respiration_data = respiration_data
+        super().__init__(verbose=verbose)
+
+    def add_to_nwbfile(self, nwbfile: NWBFile, metadata: dict, stub_test: bool = False) -> None:
+        data = self.respiration_data
+        num_samples = min(len(data.trace), 1000) if stub_test else len(data.trace)
+        nwbfile.add_acquisition(
+            TimeSeries(
+                name="respiration",
+                description=data.description,
+                data=np.asarray(data.trace)[:num_samples],
+                timestamps=np.asarray(data.timestamps)[:num_samples],
+                unit="n.a.",
+            )
+        )

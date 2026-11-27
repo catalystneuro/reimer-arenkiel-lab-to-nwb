@@ -2,9 +2,10 @@
 
 import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import numpy as np
-from neuroconv import ConverterPipe
+from neuroconv import BaseDataInterface, ConverterPipe
 from neuroconv.tools.nwb_helpers import (
     HDF5BackendConfiguration,
     configure_and_write_nwbfile,
@@ -13,22 +14,23 @@ from neuroconv.tools.nwb_helpers import (
 from neuroconv.utils import dict_deep_update, load_dict_from_file
 from pynwb import NWBFile
 
-from reimer_arenkiel_lab_to_nwb.moss_2026.datajoint_utils import (
-    TIME_ZONE,
-    add_fluorescence,
-    add_odor_trials,
-    add_plane_segmentation,
-    add_respiration,
-    add_subject,
-    add_summary_images,
-    add_treadmill,
-    get_frame_times,
-    get_ophys_keys,
-    get_session_keys,
+from reimer_arenkiel_lab_to_nwb.moss_2026.interfaces import (
+    Moss2026BehaviorCameraInterface,
+    Moss2026MesoscopeImagingInterface,
+    Moss2026OdorTrialsInterface,
+    Moss2026PupilTrackingInterface,
+    Moss2026RespirationInterface,
+    Moss2026SegmentationInterface,
+    Moss2026TreadmillInterface,
 )
-from reimer_arenkiel_lab_to_nwb.moss_2026.interfaces import Moss2026MesoscopeImagingInterface
+from reimer_arenkiel_lab_to_nwb.moss_2026.optional_streams import (
+    align_behavior_streams,
+    get_optional_stream_interfaces,
+)
+from reimer_arenkiel_lab_to_nwb.moss_2026.session_data import SessionData
 
 METADATA_FILE_PATH = Path(__file__).parent / "moss_2026_metadata.yaml"
+TIME_ZONE = ZoneInfo("America/Chicago")
 
 
 def get_session_description(session_info: dict, session_descriptions: dict) -> str:
@@ -42,46 +44,116 @@ def get_session_description(session_info: dict, session_descriptions: dict) -> s
     return description
 
 
-def session_to_nwb(
-    data_dir_path: str | Path,
+def get_conversion_options(
+    data_interfaces: dict[str, BaseDataInterface], stub_test: bool, nwbfile_path: Path
+) -> dict[str, dict]:
+    """The options each interface takes when it is added to the file."""
+    conversion_options = dict()
+    for name, interface in data_interfaces.items():
+        if isinstance(interface, Moss2026MesoscopeImagingInterface):
+            options = dict(stub_test=stub_test, photon_series_type="TwoPhotonSeries", always_write_timestamps=True)
+        elif isinstance(interface, Moss2026BehaviorCameraInterface):
+            options = dict(nwbfile_path=nwbfile_path)
+        elif isinstance(interface, (Moss2026PupilTrackingInterface, Moss2026OdorTrialsInterface)):
+            options = dict()
+        else:
+            options = dict(stub_test=stub_test)
+        conversion_options[name] = options
+    return conversion_options
+
+
+def write_session(
+    session_data: SessionData,
+    scan_folder_path: str | Path,
     output_dir_path: str | Path,
-    key: dict,
+    streams: list[str] = (),
     stub_test: bool = False,
+    overwrite: bool = False,
     verbose: bool = False,
 ) -> Path:
-    """Convert the session of a DataJoint odor.MesoMatch key and return the path of the NWB file."""
+    """Write the NWB file of a session from its data and the raw files of its scan.
+
+    Parameters
+    ----------
+    session_data : SessionData
+        The data of the session that the lab's pipeline computed, from a reader such as
+        ``datajoint_reader.read_session``.
+    scan_folder_path : str or Path
+        The folder of the raw files of the scan: the ScanImage TIFF files and, for the optional streams, the behavior
+        and odor rig files (see the documentation, Data organization).
+    output_dir_path : str or Path
+        The folder to write the NWB file to.
+    streams : list of str, optional
+        Names of ``optional_streams.OPTIONAL_STREAMS`` to convert. None by default.
+    stub_test : bool, default: False
+        Write the first frames of the raw imaging and the first samples of the other series, in a ``nwb_stub``
+        subfolder.
+    overwrite : bool, default: False
+        Replace an existing file. Otherwise an existing file is an error.
+    verbose : bool, default: False
+
+    Returns
+    -------
+    Path
+        The path of the NWB file.
+    """
     metadata_from_file = load_dict_from_file(METADATA_FILE_PATH)
-    session_name = f"{key['animal_id']}_{key['session']}"
+    session_name = session_data.session_name
+    if session_name not in metadata_from_file["Sessions"]:
+        raise KeyError(f"Session {session_name} has no entry under Sessions in {METADATA_FILE_PATH.name}.")
     session_info = metadata_from_file["Sessions"][session_name]
 
-    folder_path = Path(data_dir_path) / session_info["source_folder"]
-    file_paths = sorted(folder_path.glob(f"{session_name}_*.tif"))
+    scan_folder_path = Path(scan_folder_path)
+    file_paths = sorted(scan_folder_path.glob(f"{session_data.scan_name}*.tif"))
     if not file_paths:
-        raise FileNotFoundError(f"No TIFF files matching '{session_name}_*.tif' in {folder_path}.")
+        raise FileNotFoundError(f"No TIFF files matching '{session_data.scan_name}*.tif' in {scan_folder_path}.")
 
     output_dir_path = Path(output_dir_path) / ("nwb_stub" if stub_test else "")
     output_dir_path.mkdir(parents=True, exist_ok=True)
-    nwbfile_path = output_dir_path / f"sub-{key['animal_id']}_ses-{key['session']}.nwb"
+    nwbfile_path = output_dir_path / f"sub-{session_data.animal_id}_ses-{session_data.session}.nwb"
+    if nwbfile_path.exists():
+        if not overwrite:
+            raise FileExistsError(f"{nwbfile_path} exists. Pass overwrite=True to replace it.")
+        nwbfile_path.unlink()
 
-    # Only channel 1 was segmented. Field n of the database is the n-th ScanImage ROI from the top of the page.
-    ophys_keys = [ophys_key for ophys_key in get_ophys_keys(key) if ophys_key["channel"] == 1]
-    frame_times = get_frame_times(key)
-
+    frame_times = session_data.frame_times
     data_interfaces = dict()
-    for ophys_key in ophys_keys:
-        field = ophys_key["field"]
-        interface = Moss2026MesoscopeImagingInterface(
+    for field_data in session_data.fields:
+        field = field_data.field
+        # Field n of the database is the n-th ScanImage ROI from the top of the page.
+        imaging_interface = Moss2026MesoscopeImagingInterface(
             file_paths=file_paths, roi_index=field - 1, metadata_key=f"fov{field}", verbose=verbose
         )
-        num_frames = interface.imaging_extractor.get_num_samples()
+        num_frames = imaging_interface.imaging_extractor.get_num_samples()
         if num_frames > len(frame_times):
             raise ValueError(
-                f"FOV{field} of {session_name} has {num_frames} frames but odor.OdorSync has {len(frame_times)} "
-                "frame times."
+                f"FOV{field} of {session_name} has {num_frames} frames but only {len(frame_times)} frame times."
             )
-        # Every series of the file is on the odor clock, so the frames take the times of odor.OdorSync.
-        interface.set_aligned_timestamps(frame_times[:num_frames])
-        data_interfaces[f"ImagingFOV{field}"] = interface
+        # Every series of the file is on the odor clock, so the frames take the frame times of the session.
+        imaging_interface.set_aligned_timestamps(frame_times[:num_frames])
+        data_interfaces[f"ImagingFOV{field}"] = imaging_interface
+        data_interfaces[f"SegmentationFOV{field}"] = Moss2026SegmentationInterface(
+            field_data=field_data, frame_times=frame_times, verbose=verbose
+        )
+    data_interfaces["OdorTrials"] = Moss2026OdorTrialsInterface(session_data.valve_openings, verbose=verbose)
+    if session_data.treadmill is not None:
+        data_interfaces["Treadmill"] = Moss2026TreadmillInterface(session_data.treadmill, verbose=verbose)
+    if session_data.respiration is not None:
+        data_interfaces["Respiration"] = Moss2026RespirationInterface(session_data.respiration, verbose=verbose)
+
+    optional_interfaces = get_optional_stream_interfaces(
+        folder_path=scan_folder_path,
+        scan_name=session_data.scan_name,
+        odor_recording_name=session_data.odor_recording_name,
+        streams=list(streams),
+        verbose=verbose,
+    )
+    align_behavior_streams(
+        optional_interfaces,
+        behavior_file_path=scan_folder_path / f"{session_data.scan_name}_beh_0.h5",
+        odor_frame_times=frame_times,
+    )
+    data_interfaces.update(optional_interfaces)
 
     converter = ConverterPipe(data_interfaces=data_interfaces, verbose=verbose)
     metadata = converter.get_metadata()
@@ -91,42 +163,81 @@ def session_to_nwb(
     session_start_time = (first_frame_wall_clock - datetime.timedelta(seconds=float(frame_times[0]))).replace(
         tzinfo=TIME_ZONE
     )
-
     for section in ("NWBFile", "Devices", "DeviceModels", "Ophys"):
         # The lists of the metadata file replace those of the interfaces instead of being appended to them.
         metadata = dict_deep_update(metadata, {section: metadata_from_file[section]}, append_list=False)
     metadata["NWBFile"].update(
         session_start_time=session_start_time,
-        session_id=str(key["session"]),
+        session_id=str(session_data.session),
         session_description=get_session_description(session_info, metadata_from_file["SessionDescriptions"]),
-        notes="DataJoint key of this session: " + ", ".join(f"{name}={value}" for name, value in key.items()),
+        notes=session_data.source_notes,
+    )
+    metadata["Subject"] = get_subject_metadata(
+        session_data, subject_metadata=metadata_from_file["Subjects"].get(str(session_data.animal_id))
     )
 
-    conversion_options = {
-        name: dict(stub_test=stub_test, photon_series_type="TwoPhotonSeries", always_write_timestamps=True)
-        for name in data_interfaces
-    }
-    nwbfile = converter.create_nwbfile(metadata=metadata, conversion_options=conversion_options)
-
-    add_subject(nwbfile, key=key, subject_metadata=metadata_from_file["Subjects"].get(str(key["animal_id"])))
-    add_treadmill(nwbfile, key=key)
-    add_respiration(nwbfile, key=key)
-    add_odor_trials(nwbfile, key=key)
-    add_summary_images(nwbfile, ophys_keys=ophys_keys)
-
-    num_rois = 0
-    for ophys_key in ophys_keys:
-        imaging_plane = nwbfile.imaging_planes[f"imaging_plane_FOV{ophys_key['field']}"]
-        plane_segmentation = add_plane_segmentation(nwbfile, imaging_plane=imaging_plane, ophys_key=ophys_key)
-        add_fluorescence(nwbfile, plane_segmentation=plane_segmentation, ophys_key=ophys_key, frame_times=frame_times)
-        num_rois += len(plane_segmentation)
-    if "num_rois" in session_info and num_rois != session_info["num_rois"]:
-        raise ValueError(f"{session_name} has {num_rois} ROIs, but the metadata file gives {session_info['num_rois']}.")
-
+    nwbfile = converter.create_nwbfile(
+        metadata=metadata,
+        conversion_options=get_conversion_options(data_interfaces, stub_test=stub_test, nwbfile_path=nwbfile_path),
+    )
     configure_and_write_nwbfile(
         nwbfile=nwbfile, nwbfile_path=nwbfile_path, backend_configuration=get_backend_configuration(nwbfile)
     )
     return nwbfile_path
+
+
+def get_subject_metadata(session_data: SessionData, subject_metadata: dict | None = None) -> dict:
+    """The subject: its ID, sex and date of birth from the source, and the fields of the metadata file."""
+    subject = dict(
+        subject_id=str(session_data.animal_id),
+        species="Mus musculus",
+        sex=session_data.sex,
+        **(subject_metadata or {}),
+    )
+    if session_data.date_of_birth is not None:
+        subject["date_of_birth"] = datetime.datetime.combine(session_data.date_of_birth, datetime.time()).replace(
+            tzinfo=TIME_ZONE
+        )
+    return subject
+
+
+def session_to_nwb(
+    key: dict,
+    output_dir_path: str | Path,
+    scan_folder_path: str | Path | None = None,
+    streams: list[str] = (),
+    stub_test: bool = False,
+    overwrite: bool = False,
+    verbose: bool = False,
+) -> Path:
+    """Convert the session of a key of odor.MesoMatch, reading the lab's DataJoint database.
+
+    Parameters
+    ----------
+    key : dict
+        A key of odor.MesoMatch, from ``datajoint_reader.get_session_keys``.
+    output_dir_path : str or Path
+        The folder to write the NWB file to.
+    scan_folder_path : str or Path, optional
+        The folder of the raw files of the scan. By default, the folder that the lab's ``pipeline`` package gives
+        for the scan (``datajoint_reader.get_scan_folder``).
+    streams, stub_test, overwrite, verbose
+        See ``write_session``.
+    """
+    from reimer_arenkiel_lab_to_nwb.moss_2026.datajoint_reader import get_scan_folder, read_session
+
+    session_data = read_session(key)
+    if scan_folder_path is None:
+        scan_folder_path = get_scan_folder(key)
+    return write_session(
+        session_data=session_data,
+        scan_folder_path=scan_folder_path,
+        output_dir_path=output_dir_path,
+        streams=streams,
+        stub_test=stub_test,
+        overwrite=overwrite,
+        verbose=verbose,
+    )
 
 
 def get_backend_configuration(nwbfile: NWBFile) -> HDF5BackendConfiguration:
@@ -143,19 +254,14 @@ def get_backend_configuration(nwbfile: NWBFile) -> HDF5BackendConfiguration:
 
 
 if __name__ == "__main__":
-    data_dir_path = Path("E:/Reimer-Arenkiel-CN-data-share")
-    output_dir_path = Path("E:/Reimer-Arenkiel-conversion_nwb")
-    stub_test = True
-    # The sessions with the TIFF files downloaded for the stub test.
-    stub_sessions = {(134, 22), (148, 3), (126, 1)}
+    from reimer_arenkiel_lab_to_nwb.moss_2026.datajoint_reader import get_session_keys
 
-    for key in get_session_keys():
-        if (key["animal_id"], key["session"]) in stub_sessions:
-            nwbfile_path = session_to_nwb(
-                data_dir_path=data_dir_path,
-                output_dir_path=output_dir_path,
-                key=key,
-                stub_test=stub_test,
-                verbose=True,
-            )
-            print(f"Wrote {nwbfile_path}")
+    output_dir_path = Path("<output folder>")
+    session = dict(animal_id=134, session=22)  # the session to convert
+    streams = []  # names of optional_streams.OPTIONAL_STREAMS to convert as well
+
+    key = next(key for key in get_session_keys() if all(key[name] == value for name, value in session.items()))
+    nwbfile_path = session_to_nwb(
+        key=key, output_dir_path=output_dir_path, streams=streams, stub_test=True, overwrite=True, verbose=True
+    )
+    print(f"Wrote {nwbfile_path}")
