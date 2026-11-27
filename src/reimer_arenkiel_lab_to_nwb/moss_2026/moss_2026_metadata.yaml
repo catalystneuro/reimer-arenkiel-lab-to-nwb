@@ -39,11 +39,11 @@ Ophys:
   ImagingPlanes:
     fov1: &imaging_plane
       name: imaging_plane_FOV1
-      description: First field of view of the ScanImage acquisition (top of the page), over the dorsal olfactory bulb.
+      description: First field of view of the ScanImage acquisition (top of the page), on the glomerular layer of the dorsal surface of both olfactory bulbs.
       device_metadata_key: mesoscope
       excitation_lambda: 920.0
       indicator: GCaMP6f
-      location: olfactory bulb, dorsal surface, glomerular layer
+      location: Main olfactory bulb
       optical_channel:
         - name: green
           description: Green emitted light collected through a 525/50 filter and a gallium arsenide phosphide photomultiplier tube (Hamamatsu).
@@ -51,11 +51,11 @@ Ophys:
     fov2:
       <<: *imaging_plane
       name: imaging_plane_FOV2
-      description: Second field of view of the ScanImage acquisition (middle of the page), over the dorsal olfactory bulb.
+      description: Second field of view of the ScanImage acquisition (middle of the page), on the glomerular layer of the dorsal surface of both olfactory bulbs.
     fov3:
       <<: *imaging_plane
       name: imaging_plane_FOV3
-      description: Third field of view of the ScanImage acquisition (bottom of the page), over the dorsal olfactory bulb.
+      description: Third field of view of the ScanImage acquisition (bottom of the page), on the glomerular layer of the dorsal surface of both olfactory bulbs.
   MicroscopySeries:
     fov1: &photon_series
       name: two_photon_series_FOV1_channel1
