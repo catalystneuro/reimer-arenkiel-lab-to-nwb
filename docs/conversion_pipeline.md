@@ -34,10 +34,10 @@ the dataset it converts:
 
 | Part | Role |
 | --- | --- |
-| data interfaces (`interfaces/`) | Each reads one data stream from its raw file (for example one field of the mesoscope, or the analog inputs of the behavior rig) and adds it to an NWB file. NeuroConv provides interfaces for common formats (here ScanImage, external videos and DeepLabCut); the project adds its own for lab-specific files. |
-| DataJoint functions (`datajoint_utils.py`) | Read the tables of a session and add their content to the file. |
+| data interfaces (`interfaces/`) | Each adds one data stream to an NWB file: from its raw file (for example one field of the mesoscope, or the analog inputs of the behavior rig), or from the data a reader gathered. NeuroConv provides interfaces for common formats (here ScanImage, external videos and DeepLabCut); the project adds its own for lab-specific files. |
+| reader (`datajoint_reader.py`) | Reads what the lab's pipeline computed for a session from the DataJoint tables, into plain arrays (`session_data.py`). |
 | metadata file (`*_metadata.yaml`) | The metadata that is not in the data files or the database, such as the experiment description, devices, imaging planes and subject genotypes. |
-| session conversion (`*_convert_session.py`) | Finds the files of one session, builds its metadata, runs the interfaces and the DataJoint functions, and writes the file. |
+| session conversion (`*_convert_session.py`) | Reads a session, finds the raw files of its scan, builds its metadata, runs the interfaces and writes the file. |
 | batch conversion (`*_convert_all_sessions.py`) | Converts every session and inspects the files. |
 | checks (`*_check_nwbfile.py`) | Dataset-specific checks of a written file. |
 | `docs/` and `tutorial/` | How to run the conversion, and a notebook that reads the files. |

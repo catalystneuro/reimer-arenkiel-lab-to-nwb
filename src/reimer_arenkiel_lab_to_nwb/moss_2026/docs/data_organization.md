@@ -19,7 +19,7 @@ The dataset has two protocols:
 | Protocol | Sessions | Odors | Paper |
 | --- | --- | --- | --- |
 | block | 7 sessions of mice 134, 141, 148 and 149 | methyl salicylate, allyl sulfide, acetophenone and eugenol, 10% v/v in mineral oil; 5 s presentations, 10 per block, 55 s apart, 15 min between blocks; in some sessions also sequential pairs (5 s, 1 s gap, 5 s) | Moss et al. (2026) |
-| random | 5 sessions of mice 124, 125, 126, 134 and 1716 | 11 odorants and an empty channel, 1 s presentations in random order | Pirhayatifard et al. (2023) |
+| random | 5 sessions of mice 124, 125, 126, 134 and 1716 | 11 odorants and an empty channel, 1 s presentations in random order | Table 1 of Moss et al. (2026) matches two of them by ROI count (sub-126 ses-1, sub-134 ses-6); the dandiset also cites Pirhayatifard et al. (2023) |
 
 The Methods of Moss et al. (2026) describe the block protocol, and a random-order protocol with 11 odors and mineral
 oil. The odorants and concentrations of the random-order sessions in the database differ from that description (see
@@ -58,7 +58,9 @@ Notes on the tables:
 ## Raw files of a scan
 
 The files of a scan are in its folder, `scan_path` of `experiment.Session`, which for sub-134 ses-22 ends in
-`2022-07-21_12-09-48`. Their names start with the scan name,
+`2022-07-21_12-09-48`. The conversion finds the folder on the computer running it with the lab's `pipeline` package
+(`experiment.Scan.local_filenames_as_wildcard`), or takes it as `scan_folder_path`. The odor rig files are read from
+the same folder. Their names start with the scan name,
 `<animal_id>_<session>_<scan_idx>` with the scan index on 5 digits (`134_22_00002`):
 
 ```text

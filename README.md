@@ -47,9 +47,11 @@ export DJ_PASS=<password>
 ```
 
 Keep the credentials out of the repository: set them in the environment, or in a `dj_local_conf.json` outside the
-cloned folder.
+cloned folder. The raw files of each scan are found with the lab's `pipeline` package, as on the lab's analysis
+computers.
 
-Then set the data folder and the output folder in the `if __name__ == "__main__":` block of each script, and run:
+Then set the output folder, and the optional streams to convert, in the `if __name__ == "__main__":` block of the
+script, and run:
 
 ```bash
 python src/reimer_arenkiel_lab_to_nwb/moss_2026/moss_2026_convert_all_sessions.py
@@ -57,7 +59,8 @@ python src/reimer_arenkiel_lab_to_nwb/moss_2026/moss_2026_check_nwbfile.py <outp
 ```
 
 The first writes one NWB file per session to the output folder and an NWB Inspector report next to them; the second
-checks a converted file: frame counts, timestamps, and the overlay of the ROIs on the raw imaging.
+checks a converted file: frame counts, timestamps, and the overlay of the ROIs on the raw imaging. See
+[Converting sessions](src/reimer_arenkiel_lab_to_nwb/moss_2026/docs/converting_sessions.md).
 
 ## Documentation
 
@@ -71,10 +74,18 @@ The Moss 2026 conversion, in [moss_2026/docs/](src/reimer_arenkiel_lab_to_nwb/mo
 
 - [Data organization](src/reimer_arenkiel_lab_to_nwb/moss_2026/docs/data_organization.md): the experiment, the
   DataJoint tables, the raw files of a scan and the sessions.
+- [Converting sessions](src/reimer_arenkiel_lab_to_nwb/moss_2026/docs/converting_sessions.md): the database
+  connection, choosing the streams, converting and checking sessions, and the output files.
 - [Data streams](src/reimer_arenkiel_lab_to_nwb/moss_2026/docs/data_streams.md): each data stream, where it comes
   from, and how the clocks of the rigs are aligned.
+- [Metadata](src/reimer_arenkiel_lab_to_nwb/moss_2026/docs/metadata.md): the metadata file, adding a session or a
+  subject.
+- [NWB file structure](src/reimer_arenkiel_lab_to_nwb/moss_2026/docs/nwb_file_structure.md): what is stored where,
+  and how to read a file.
 - [DANDI staging](src/reimer_arenkiel_lab_to_nwb/moss_2026/docs/dandi_staging.md): organizing, validating and
   uploading the files.
+- [Troubleshooting](src/reimer_arenkiel_lab_to_nwb/moss_2026/docs/troubleshooting.md): conversion errors, warnings
+  and known issues.
 
 The notebook [tutorial.ipynb](src/reimer_arenkiel_lab_to_nwb/moss_2026/tutorial/tutorial.ipynb) streams a session
 from DANDI and shows each data stream (see [tutorial/README.md](src/reimer_arenkiel_lab_to_nwb/moss_2026/tutorial/README.md)).
@@ -83,13 +94,15 @@ from DANDI and shows each data stream (see [tutorial/README.md](src/reimer_arenk
 
 ```text
 src/reimer_arenkiel_lab_to_nwb/moss_2026/
-├── moss_2026_convert_session.py        conversion of one session
+├── moss_2026_convert_session.py        conversion of one session: session_to_nwb and write_session
 ├── moss_2026_convert_all_sessions.py   conversion of all sessions, with the NWB Inspector report
 ├── moss_2026_check_nwbfile.py          checks of a converted file
-├── datajoint_utils.py                  reads the DataJoint tables of a session and adds them to the file
+├── datajoint_reader.py                 reads a session from the lab's DataJoint database
+├── session_data.py                     the data of a session that the lab's pipeline computed
 ├── odor_trials.py                      merges valve openings into odor presentations
 ├── optional_streams.py                 the recorded streams that the paper does not use, switchable one by one
-├── interfaces/                         data interfaces (mesoscope fields, behavior rig, odor rig) and the rig clocks
+├── interfaces/                         data interfaces (mesoscope fields, pipeline data, behavior and odor rigs)
+│                                       and the rig clocks
 ├── moss_2026_metadata.yaml             experiment, devices, imaging planes, subjects and sessions
 ├── docs/                               documentation of this conversion
 └── tutorial/                           example notebook
