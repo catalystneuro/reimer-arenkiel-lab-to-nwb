@@ -1,4 +1,4 @@
-neuroconv[scanimage]==0.10.2
+neuroconv[scanimage,video,deeplabcut]==0.10.2
 roiextractors==0.11.0
 pynwb==4.2.0
 hdmf==6.2.0
