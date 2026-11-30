@@ -161,12 +161,11 @@ def read_treadmill(restriction, odor_frame_times: np.ndarray) -> TreadmillData |
         velocity=np.asarray(velocity),
         timestamps=slope * np.asarray(times, dtype="float64") + intercept,
         position_description=(
-            "Running wheel position in encoder counts, from the start of the recording. The lab's note on it: "
-            f"{get_column_comment(treadmill_table, 'treadmill_raw')}."
+            "Running wheel position in encoder counts, from the start of the recording "
+            f"({get_column_comment(treadmill_table, 'treadmill_raw')})."
         ),
         velocity_description=(
-            "Running wheel velocity. The lab's note on it: "
-            f"{get_column_comment(treadmill_table, 'treadmill_vel')}."
+            f"Running wheel velocity ({get_column_comment(treadmill_table, 'treadmill_vel')})."
         ),
     )
 
@@ -181,7 +180,6 @@ def read_respiration(key: dict) -> RespirationData | None:
         trace=np.asarray(trace),
         timestamps=np.asarray(times, dtype="float64"),
         description=(
-            "Respiration trace of the lab's pipeline. The lab's note on it: "
-            f"{get_column_comment(respiration_table, 'trace')}."
+            f"Respiration trace ({get_column_comment(respiration_table, 'trace')})."
         ),
     )

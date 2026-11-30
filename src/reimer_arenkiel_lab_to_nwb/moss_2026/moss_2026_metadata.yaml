@@ -62,8 +62,8 @@ Ophys:
       description:
         Raw imaging of the first field of view. The fields were tiled to cover the dorsal surface of both olfactory
         bulbs and imaged continuously, during odor presentations, intertrial and inter-block intervals, at the
-        fastest frame rate the imaging parameters allowed. The frames are not motion corrected, so over the session they can move by a pixel or two against the ROIs
-        and summary images of the lab's pipeline.
+        fastest frame rate the imaging parameters allowed. The frames are not motion corrected, so over the session
+        they can move by a pixel or two against the ROIs and summary images.
       imaging_plane_metadata_key: fov1
       unit: n.a.
     fov2:
@@ -72,8 +72,8 @@ Ophys:
       description:
         Raw imaging of the second field of view. The fields were tiled to cover the dorsal surface of both olfactory
         bulbs and imaged continuously, during odor presentations, intertrial and inter-block intervals, at the
-        fastest frame rate the imaging parameters allowed. The frames are not motion corrected, so over the session they can move by a pixel or two against the ROIs
-        and summary images of the lab's pipeline.
+        fastest frame rate the imaging parameters allowed. The frames are not motion corrected, so over the session
+        they can move by a pixel or two against the ROIs and summary images.
       imaging_plane_metadata_key: fov2
     fov3:
       <<: *photon_series
@@ -81,8 +81,8 @@ Ophys:
       description:
         Raw imaging of the third field of view. The fields were tiled to cover the dorsal surface of both olfactory
         bulbs and imaged continuously, during odor presentations, intertrial and inter-block intervals, at the
-        fastest frame rate the imaging parameters allowed. The frames are not motion corrected, so over the session they can move by a pixel or two against the ROIs
-        and summary images of the lab's pipeline.
+        fastest frame rate the imaging parameters allowed. The frames are not motion corrected, so over the session
+        they can move by a pixel or two against the ROIs and summary images.
       imaging_plane_metadata_key: fov3
 
 # Fields of the subject that the DataJoint database does not hold, by animal_id.
