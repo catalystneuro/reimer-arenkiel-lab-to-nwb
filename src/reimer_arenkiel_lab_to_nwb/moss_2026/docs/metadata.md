@@ -31,7 +31,7 @@ For each session, `write_session` merges, in this order:
 2. The sections `NWBFile`, `Devices`, `DeviceModels` and `Ophys` of the metadata file. Its lists replace those of the
    interfaces.
 3. Values set by the code: the session start time on the odor clock, the session ID, the session description of the
-   session's protocol (with its paper dataset), the notes (the DataJoint key), and the subject: ID, sex and date of
+   session's protocol (with its paper dataset), and the subject: ID, sex and date of
    birth from `common_mice.Mice`, the species, and the fields of `Subjects`.
 
 The names and descriptions of the optional streams are set in their interfaces (`interfaces/`), and those of the

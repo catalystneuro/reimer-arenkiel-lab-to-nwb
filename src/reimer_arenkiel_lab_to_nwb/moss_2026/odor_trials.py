@@ -1,12 +1,13 @@
-"""Build odor presentations from the single valve openings of odor.OdorTrials, and annotate them with HED."""
+"""Build odor presentations from the single valve openings of the olfactometer, and annotate them with HED."""
 
 import re
 
 ODORANT_NAME_CORRECTIONS = {"2-methypyrazine": "2-methylpyrazine"}
 
-# The odorant of the channel without odorant, and the odorant written for a channel that odor.OdorConfig does not list.
+# The odorant of the channel without odorant, and the odorant written for a channel without configuration (in the
+# lab's pipeline, a channel that odor.OdorConfig does not list for the recording).
 EMPTY_CHANNEL_ODORANT = "empty"
-UNLISTED_ODORANT = "not listed in odor.OdorConfig"
+UNLISTED_ODORANT = "unconfigured channel"
 
 # The version of the HED standard schema (https://www.hedtags.org) of the annotations.
 HED_SCHEMA_VERSION = "8.5.0"

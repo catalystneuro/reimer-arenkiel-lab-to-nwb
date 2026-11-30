@@ -175,8 +175,9 @@ def write_session(
         session_start_time=session_start_time,
         session_id=str(session_data.session),
         session_description=get_session_description(session_info, metadata_from_file["SessionDescriptions"]),
-        notes=session_data.source_notes,
     )
+    if session_data.source_notes:
+        metadata["NWBFile"]["notes"] = session_data.source_notes
     metadata["Subject"] = get_subject_metadata(
         session_data, subject_metadata=metadata_from_file["Subjects"].get(str(session_data.animal_id))
     )

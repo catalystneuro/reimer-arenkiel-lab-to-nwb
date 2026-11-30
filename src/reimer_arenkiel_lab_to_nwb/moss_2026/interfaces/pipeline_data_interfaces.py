@@ -26,16 +26,16 @@ from ..session_data import FieldData, RespirationData, TreadmillData
 VALVE_COLUMN_DESCRIPTIONS = dict(
     channel="The olfactometer channel that delivered the odorant.",
     odorant=(
-        "The odorant of the channel in odor.OdorConfig, in lower case, with '2-methypyrazine' corrected to "
-        f"'2-methylpyrazine'. 'empty' is the channel without odorant. '{UNLISTED_ODORANT}' marks a channel that "
-        "odor.OdorConfig does not list for the recording."
+        "The odorant of the channel, in lower case, with '2-methypyrazine' corrected to '2-methylpyrazine'. 'empty' "
+        f"is the channel without odorant. '{UNLISTED_ODORANT}' marks a channel that has no odorant configured for the "
+        "recording."
     ),
     concentration=(
-        "The concentration of the odorant in odor.OdorConfig, which stores it with two decimals and without a unit, so "
-        "0.0 can stand for a value below 0.005. The Methods of Moss et al. (2026) give the odors of the block protocol "
-        "as 10% by volume in mineral oil, stored as 0.1. NaN for a channel that odor.OdorConfig does not list."
+        "The concentration of the odorant as the lab recorded it, with two decimals and without a unit, so 0.0 can "
+        "stand for a value below 0.005. The Methods of Moss et al. (2026) give the odors of the block protocol as 10% "
+        "by volume in mineral oil, recorded as 0.1. NaN for a channel without configuration."
     ),
-    solution_date="The date the odorant solution was made, empty for a channel that odor.OdorConfig does not list.",
+    solution_date="The date the odorant solution was made, empty for a channel without configuration.",
 )
 
 
@@ -71,8 +71,8 @@ class Moss2026SegmentationInterface(BaseDataInterface):
                     Images(
                         name=container_name,
                         description=(
-                            f"The {image_type} image of each field, from meso.SummaryImages.{image_type.capitalize()} "
-                            "of the lab's pipeline, in the (columns, rows) axis order of the raw imaging."
+                            f"The {image_type} image of each field, computed by the lab's pipeline, in the "
+                            "(columns, rows) axis order of the raw imaging."
                         ),
                     )
                 )
@@ -89,9 +89,9 @@ class Moss2026SegmentationInterface(BaseDataInterface):
         plane_segmentation = ophys_module["image_segmentation"].create_plane_segmentation(
             name=f"plane_segmentation_{field_name}",
             description=(
-                f"Glomerular ROIs of FOV{data.field}, channel {data.channel}, drawn by hand in the lab's pipeline "
-                "(meso.Segmentation.Mask). Pixel x is the column and y the row of the field. The raw imaging is not motion "
-                "corrected, so over the session its frames can move by a pixel or two against these ROIs."
+                f"Glomerular ROIs of FOV{data.field}, channel {data.channel}, drawn by hand in the lab's pipeline. "
+                "Pixel x is the column and y the row of the field. The raw imaging is not motion corrected, so over the "
+                "session its frames can move by a pixel or two against these ROIs."
             ),
             imaging_plane=nwbfile.imaging_planes[f"imaging_plane_FOV{data.field}"],
         )
@@ -119,7 +119,7 @@ class Moss2026SegmentationInterface(BaseDataInterface):
                 name=f"fluorescence_{field_name}",
                 description=(
                     f"Fluorescence of the ROIs of FOV{data.field}, channel {data.channel}, as the lab's pipeline "
-                    "extracted it (meso.Fluorescence.Trace). It is not converted to dF/F, filtered or normalized; "
+                    "extracted it. It is not converted to dF/F, filtered or normalized; "
                     "the analysis of Moss et al. (2026) converts it to dF/F and median filters it."
                 ),
                 data=traces,
@@ -167,7 +167,7 @@ class Moss2026OdorTrialsInterface(BaseDataInterface):
         valve_table = TimeIntervals(
             name="odor_valve_openings",
             description=(
-                "One row per opening of one olfactometer channel (odor.OdorTrials), about 1 s long. Consecutive "
+                "One row per opening of one olfactometer channel, about 1 s long. Consecutive "
                 "openings of the same channel make up one odor presentation in the trials table."
             ),
         )
@@ -201,7 +201,7 @@ class Moss2026OdorTrialsInterface(BaseDataInterface):
             description=(
                 f"HED annotation of the presentation (HED schema {HED_SCHEMA_VERSION}): a sensory event of the "
                 "olfactory modality, labelled with the odorant, and an experimental stimulus unless the channel is "
-                "the empty one or one that odor.OdorConfig does not list."
+                "the empty one or one without configuration."
             ),
             col_cls=HedTags,
             data=[get_hed_annotation(presentation["odorant"]) for presentation in presentations],
@@ -245,7 +245,7 @@ class Moss2026RespirationInterface(BaseDataInterface):
     """A respiration trace of the lab's pipeline."""
 
     display_name = "Moss 2026 respiration"
-    info = "The respiration trace of odor.Respiration."
+    info = "The respiration trace of the lab's pipeline."
 
     def __init__(self, respiration_data: RespirationData, verbose: bool = False):
         self.respiration_data = respiration_data

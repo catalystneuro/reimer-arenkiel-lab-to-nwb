@@ -65,7 +65,7 @@ class SessionData:
     treadmill: TreadmillData | None = None
     respiration: RespirationData | None = None
     source_notes: str = ""
-    """Where the data were read from, written to the notes of the file."""
+    """Notes on where the data were read from, written to the notes of the file when not empty."""
 
     @property
     def scan_name(self) -> str:

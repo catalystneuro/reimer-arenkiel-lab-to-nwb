@@ -96,7 +96,7 @@ channel, a few milliseconds apart.
   time, so presentations can overlap.
 
 `read_session` left-joins `OdorTrials` with `OdorConfig`, so the openings of a channel that `OdorConfig` does not list
-are kept, with the odorant "not listed in odor.OdorConfig", a NaN concentration and an empty solution date, and a
+are kept, with the odorant "unconfigured channel", a NaN concentration and an empty solution date, and a
 warning names the channel. The first published version, made with an inner join, has no openings of channel 1
 ("Empty") in sub-134 ses-22 and sub-141 ses-1, while the valve pattern file of sub-134 ses-22 has 9,400. A channel
 missing from `OdorConfig` would explain it; the warning will tell.
