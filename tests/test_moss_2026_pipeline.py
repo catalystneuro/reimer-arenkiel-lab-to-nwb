@@ -4,11 +4,14 @@ import datetime
 
 import numpy as np
 import pytest
-from pynwb import NWBFile, TimeSeries
+from ndx_hed.utils.hed_nwb_validator import HedNWBValidator
+from pynwb import NWBHDF5IO, NWBFile, TimeSeries
 from pynwb.device import Device
+from pynwb.file import Subject
 from pynwb.ophys import OpticalChannel
 
 from reimer_arenkiel_lab_to_nwb.moss_2026.datajoint_reader import get_valve_openings
+from reimer_arenkiel_lab_to_nwb.moss_2026.external_resources import add_external_resources
 from reimer_arenkiel_lab_to_nwb.moss_2026.interfaces import (
     Moss2026OdorTrialsInterface,
     Moss2026SegmentationInterface,
@@ -33,7 +36,7 @@ def make_nwbfile() -> NWBFile:
         device=device,
         excitation_lambda=920.0,
         indicator="GCaMP6f",
-        location="olfactory bulb",
+        location="Main olfactory bulb",
     )
     return nwbfile
 
@@ -89,6 +92,38 @@ def test_odor_trials_interface_writes_unlisted_channels_and_presentations():
     assert list(trials["num_valve_openings"]) == [5, 1]
     assert list(trials["HED"]) == [get_hed_annotation("eugenol"), get_hed_annotation(UNLISTED_ODORANT)]
     assert nwbfile.lab_meta_data["hed_schema"].hed_schema_version == HED_SCHEMA_VERSION
+
+
+def test_external_resources_link_species_location_and_odorants_and_survive_writing(tmp_path):
+    openings = get_valve_openings(
+        [
+            valve_row(10.0, channel=2, odorant="Methyl Salicylate"),
+            valve_row(20.0, channel=3, odorant="Empty"),
+            valve_row(30.0, channel=4, odorant="Unknown Odorant"),
+        ]
+    )
+    nwbfile = make_nwbfile()
+    nwbfile.subject = Subject(subject_id="134", species="Mus musculus", sex="M")
+    Moss2026OdorTrialsInterface(openings).add_to_nwbfile(nwbfile=nwbfile, metadata={})
+    with pytest.warns(UserWarning, match=r"left unlinked: \['unknown odorant'\]"):
+        add_external_resources(nwbfile)
+
+    nwbfile_path = tmp_path / "external_resources.nwb"
+    with NWBHDF5IO(nwbfile_path, "w") as io:
+        io.write(nwbfile)
+    with NWBHDF5IO(nwbfile_path, "r") as io:
+        read_nwbfile = io.read()
+        references = read_nwbfile.external_resources.to_dataframe()
+        hed_issues = HedNWBValidator(read_nwbfile.lab_meta_data["hed_schema"]).validate_file(read_nwbfile)
+
+    linked = sorted(zip(references["key"], references["entity_id"], references["relative_path"]))
+    assert linked == [
+        ("Main olfactory bulb", "MBA:507", "location"),
+        ("Mus musculus", "NCBITaxon:10090", "species"),
+        ("methyl salicylate", "pubchem.compound:4133", ""),  # the odorant column of odor_valve_openings
+        ("methyl salicylate", "pubchem.compound:4133", ""),  # and of trials
+    ]
+    assert hed_issues == []
 
 
 def test_segmentation_interface_writes_masks_images_and_traces_on_the_frame_times():

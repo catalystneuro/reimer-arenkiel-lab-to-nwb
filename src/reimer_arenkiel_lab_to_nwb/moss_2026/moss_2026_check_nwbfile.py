@@ -1,5 +1,5 @@
 """Check a converted NWB file: frame counts, timestamps, the overlay of the ROIs on the raw imaging, the HED
-annotations and metadata."""
+annotations, the external resources and metadata."""
 
 import sys
 
@@ -78,6 +78,12 @@ def check_nwbfile(nwbfile_path: str, num_frames_for_mean: int = 100) -> None:
         print(f"  HED schema {hed_metadata.hed_schema_version}: {len(issues)} validation issues")
         if issues:
             print(get_printable_issue_string(issues))
+    if nwbfile.external_resources is None:
+        print("  external resources: none")
+    else:
+        references = nwbfile.external_resources.to_dataframe()
+        links = sorted(set(zip(references["key"], references["entity_id"])))
+        print(f"  external resources: {', '.join(f'{key} -> {entity_id}' for key, entity_id in links)}")
 
 
 if __name__ == "__main__":

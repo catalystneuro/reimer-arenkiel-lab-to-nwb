@@ -14,6 +14,7 @@ from neuroconv.tools.nwb_helpers import (
 from neuroconv.utils import dict_deep_update, load_dict_from_file
 from pynwb import NWBFile
 
+from reimer_arenkiel_lab_to_nwb.moss_2026.external_resources import add_external_resources
 from reimer_arenkiel_lab_to_nwb.moss_2026.interfaces import (
     Moss2026BehaviorCameraInterface,
     Moss2026MesoscopeImagingInterface,
@@ -180,6 +181,7 @@ def write_session(
         metadata=metadata,
         conversion_options=get_conversion_options(data_interfaces, stub_test=stub_test, nwbfile_path=nwbfile_path),
     )
+    add_external_resources(nwbfile)
     configure_and_write_nwbfile(
         nwbfile=nwbfile, nwbfile_path=nwbfile_path, backend_configuration=get_backend_configuration(nwbfile)
     )
