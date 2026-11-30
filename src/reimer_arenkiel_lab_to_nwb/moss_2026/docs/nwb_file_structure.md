@@ -18,7 +18,7 @@ odor clock, from the session start time (in America/Chicago), which is the wall-
 | `general/devices` | the mesoscope, and the cameras and PID when present |
 | `general/subject` | subject ID, species, sex, date of birth and genotype |
 | `general/hed_schema` | the version of the HED schema of the `HED` column of `trials` |
-| `general/external_resources` | the HERD: links of the odorants, the species and the imaging plane location to PubChem, NCBI Taxonomy and the Allen Mouse Brain Atlas |
+| `general/external_resources` | the HERD: links of the odorants, the species and the imaging plane location to PubChem (ChEBI for mineral oil), NCBI Taxonomy and the Allen Mouse Brain Atlas |
 
 With the optional streams (see [Data streams](data_streams.md#streams)):
 
@@ -56,7 +56,7 @@ of their field when both have the same number of samples.
 `solution_date`, `num_valve_openings` and `HED`, the HED annotation of the presentation (see
 [Data streams](data_streams.md#annotations)). Presentations of channels open at the same time overlap. In the block
 protocol the rows of the empty channel are the intervals between odor presentations; in the random-order protocol
-the empty channel is a control stimulus (see [Data streams](data_streams.md#odor-delivery)). The openings
+mineral oil is presented as the control (see [Data streams](data_streams.md#odor-delivery)). The openings
 that make them up are in `intervals/odor_valve_openings`, with the columns from `channel` to `solution_date`.
 
 ## External resources

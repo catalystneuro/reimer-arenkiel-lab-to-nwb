@@ -9,6 +9,10 @@ ODORANT_NAME_CORRECTIONS = {"2-methypyrazine": "2-methylpyrazine"}
 EMPTY_CHANNEL_ODORANT = "empty"
 UNLISTED_ODORANT = "unconfigured channel"
 
+# In the random-order protocol the channel recorded as "Empty" holds mineral oil, the solvent of the odorants, presented
+# like them as the control ("11 different odors and mineral oil" in the Methods of Moss et al. 2026).
+MINERAL_OIL_ODORANT = "mineral oil"
+
 # The protocols of the dataset, the keys of SessionDescriptions in the metadata file.
 PROTOCOLS = ("block", "random")
 
@@ -22,30 +26,32 @@ HED_SCHEMA_VERSION = "8.5.0"
 
 
 def get_odorant(odorant: str | None, channel: int | None, protocol: str) -> str:
-    """The odorant written for a valve opening: the configured name, normalized, or the odorant of an unconfigured
-    channel, which is the empty channel for channel 1 of the block protocol."""
+    """The odorant written for a valve opening.
+
+    The configured name, normalized, except "Empty" in the random-order protocol, which is mineral oil. An unconfigured
+    channel is the empty channel for channel 1 of the block protocol, and "unconfigured channel" otherwise.
+    """
+    if protocol not in PROTOCOLS:
+        raise ValueError(f"Unknown protocol {protocol!r}; expected one of {PROTOCOLS}.")
     if odorant is not None:
-        return normalize_odorant_name(odorant)
+        name = normalize_odorant_name(odorant)
+        return MINERAL_OIL_ODORANT if protocol == "random" and name == EMPTY_CHANNEL_ODORANT else name
     if protocol == "block" and channel == BLOCK_EMPTY_CHANNEL:
         return EMPTY_CHANNEL_ODORANT
     return UNLISTED_ODORANT
 
 
-def get_hed_annotation(odorant: str, protocol: str) -> str:
+def get_hed_annotation(odorant: str) -> str:
     """The HED annotation of a presentation of an odorant, as written by `get_odorant`.
 
     Every presentation is a sensory event of the olfactory modality, labelled with the odorant. A HED label takes
     letters, digits, hyphens and underscores, so every other run of characters becomes one hyphen ("methyl salicylate"
-    becomes "methyl-salicylate", "1,4-cineole" becomes "1-4-cineole"). The presentations of an odorant are also an
-    experimental stimulus, and so are those of the empty channel in the random-order protocol, where it is presented
-    like the odorants as the control. In the block protocol the empty channel carries the air stream between odor
-    presentations, and is not a stimulus; neither is a channel without configuration.
+    becomes "methyl-salicylate", "1,4-cineole" becomes "1-4-cineole"). The presentations of an odorant, mineral oil
+    included, are also an experimental stimulus. The empty channel, which carries the air stream between odor
+    presentations in the block protocol, is not, and neither is a channel without configuration.
     """
-    if protocol not in PROTOCOLS:
-        raise ValueError(f"Unknown protocol {protocol!r}; expected one of {PROTOCOLS}.")
     label = re.sub(r"[^A-Za-z0-9_-]+", "-", odorant).strip("-")
-    is_stimulus = odorant != UNLISTED_ODORANT and (odorant != EMPTY_CHANNEL_ODORANT or protocol == "random")
-    if not is_stimulus:
+    if odorant in (EMPTY_CHANNEL_ODORANT, UNLISTED_ODORANT):
         return f"Sensory-event, Olfactory-presentation, Label/{label}"
     return f"Sensory-event, Experimental-stimulus, Olfactory-presentation, Label/{label}"
 

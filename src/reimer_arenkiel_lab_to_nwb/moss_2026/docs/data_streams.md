@@ -95,16 +95,16 @@ channel, a few milliseconds apart.
   of the previous one, merged by `group_valve_openings` in `odor_trials.py`. Two channels can be open at the same
   time, so presentations can overlap.
 
-The empty channel has a different role in each protocol:
+The channel without odorant has a different role in each protocol:
 
 - In the block protocol it is channel 1, and it carries the air stream whenever no odor channel is open. In the valve
   pattern file of sub-134 ses-22 one channel is open at a time, with switches about 4 ms apart, and channel 1 is
   open for 9,400 openings, 9,433 s of the 9,972 s session; 99 of the 100 odor presentations start right after an
   opening of channel 1, and all 100 end right before one. Its rows in
   `trials` are therefore the intervals between odor presentations, not stimuli.
-- In the random-order protocol it is presented like the odorants, 1 s at a time in random order, as the control. The
-  Methods describe this protocol as "11 different odors and mineral oil"; whether the empty vial held mineral oil is
-  not recorded.
+- In the random-order protocol it holds mineral oil, the solvent of the odorants, and is presented like them, 1 s at a
+  time in random order, as the control: the Methods describe this protocol as "11 different odors and mineral oil".
+  `odor.OdorConfig` records it as "Empty" with a concentration of 0.0; the files write it as "mineral oil".
 
 `read_session` left-joins `OdorTrials` with `OdorConfig`, so the openings of a channel that `OdorConfig` does not list
 are kept, with a NaN concentration and an empty solution date, and a warning names the channel. In the block
@@ -133,12 +133,13 @@ The odor presentations carry HED annotations, and some terms of the file are lin
 - `trials` has a `HED` column (`HedTags` of [ndx-hed](https://github.com/hed-standard/ndx-hed)) with one
   [HED](https://www.hedtags.org) annotation per presentation, from `get_hed_annotation` in `odor_trials.py`:
   `Sensory-event, Experimental-stimulus, Olfactory-presentation, Label/<odorant>`. A HED label takes letters, digits,
-  hyphens and underscores, so other characters become hyphens (`Label/methyl-salicylate`, `Label/1-4-cineole`). The
-  empty channel is marked `Experimental-stimulus` in the random-order protocol, where it is the control, and not in
-  the block protocol, where it carries the air stream between presentations; an unconfigured channel never is. The HED schema version, 8.5.0, is stored in `general/hed_schema` (`HedLabMetaData`).
+  hyphens and underscores, so other characters become hyphens (`Label/methyl-salicylate`, `Label/1-4-cineole`). Mineral
+  oil, the control of the random-order protocol, is marked `Experimental-stimulus` like the odorants. The empty
+  channel of the block protocol, which carries the air stream between presentations, is not, and neither is an
+  unconfigured channel. The HED schema version, 8.5.0, is stored in `general/hed_schema` (`HedLabMetaData`).
 - The HERD of the file (`general/external_resources`), written by `add_external_resources` in
   `external_resources.py`, links each odorant of the `odorant` column of `trials` and `odor_valve_openings` to its
-  PubChem compound, the species to NCBI Taxonomy (`NCBITaxon:10090`), and the location of the imaging planes, "Main
+  PubChem compound (mineral oil, a mixture with no PubChem compound, to ChEBI `CHEBI:754044`), the species to NCBI Taxonomy (`NCBITaxon:10090`), and the location of the imaging planes, "Main
   olfactory bulb", to structure 507 of the Allen Mouse Brain Atlas (`MBA:507`). The compound of an odorant is the
   one PubChem gives for its name. `odor.OdorConfig` records the isomer of neither anisaldehyde nor isoeugenol;
   PubChem gives 4-methoxybenzaldehyde (CID 31244) and (E)-isoeugenol (CID 853433) for these names.

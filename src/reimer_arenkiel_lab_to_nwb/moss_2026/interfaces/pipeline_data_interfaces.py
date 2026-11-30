@@ -29,13 +29,15 @@ VALVE_COLUMN_DESCRIPTIONS = dict(
     odorant=(
         "The odorant of the channel, in lower case, with '2-methypyrazine' corrected to '2-methylpyrazine'. 'empty' "
         "is the channel without odorant; in the block protocol it is channel 1, which carries the air stream whenever "
-        f"no odor channel is open. '{UNLISTED_ODORANT}' marks another channel that has no odorant configured for the "
-        "recording."
+        "no odor channel is open. 'mineral oil' is the solvent of the odorants, recorded as 'Empty', which the "
+        f"random-order protocol presents like them as the control. '{UNLISTED_ODORANT}' marks another channel that has "
+        "no odorant configured for the recording."
     ),
     concentration=(
         "The concentration of the odorant, recorded with two decimals and without a unit, so 0.0 can "
         "stand for a value below 0.005. The Methods of Moss et al. (2026) give the odors of the block protocol as 10% "
-        "by volume in mineral oil, recorded as 0.1. NaN for a channel without configuration."
+        "by volume in mineral oil, recorded as 0.1. Mineral oil, the solvent, is recorded as 0.0. NaN for a channel "
+        "without configuration."
     ),
     solution_date="The date the odorant solution was made, empty for a channel without configuration.",
 )
@@ -47,7 +49,7 @@ EMPTY_CHANNEL_NOTES = dict(
         "The rows of the empty channel are the intervals between odor presentations, when the air stream runs through "
         "the empty channel."
     ),
-    random="The empty channel is presented like the odorants, as the control.",
+    random="Mineral oil, the solvent of the odorants, is presented like them as the control.",
 )
 HED_NOT_STIMULUS = dict(
     block="the channel is the empty one, which carries the air stream between odor presentations, or one without "
@@ -227,7 +229,7 @@ class Moss2026OdorTrialsInterface(BaseDataInterface):
                 + HED_NOT_STIMULUS[self.protocol]
             ),
             col_cls=HedTags,
-            data=[get_hed_annotation(presentation["odorant"], self.protocol) for presentation in presentations],
+            data=[get_hed_annotation(presentation["odorant"]) for presentation in presentations],
         )
 
 

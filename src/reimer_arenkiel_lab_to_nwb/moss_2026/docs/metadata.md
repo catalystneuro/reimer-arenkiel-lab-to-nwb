@@ -55,7 +55,9 @@ session description then names it.
 
 `add_external_resources` links each odorant to its PubChem compound through `ODORANT_PUBCHEM_CIDS` in
 `external_resources.py`, keyed by the name as the file writes it (lower case). An odorant without an entry is
-written, but not linked, and the conversion warns. Add the compound ID that PubChem gives for the name:
+written, but not linked, and the conversion warns. Add the compound ID that PubChem gives for the name, or, for an
+odorant that PubChem has no compound for (such as mineral oil, a mixture), its entity ID and URI to
+`OTHER_ODORANT_ENTITIES`:
 
 ```python
 ODORANT_PUBCHEM_CIDS = {

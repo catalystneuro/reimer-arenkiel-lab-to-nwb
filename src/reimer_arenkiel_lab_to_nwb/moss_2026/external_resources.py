@@ -23,6 +23,11 @@ ODORANT_PUBCHEM_CIDS = {
     "trans-cinnamaldehyde": 637511,
 }
 
+# Odorants that PubChem has no compound for: mineral oil, a mixture, is a term of ChEBI.
+OTHER_ODORANT_ENTITIES = {
+    "mineral oil": ("CHEBI:754044", "http://purl.obolibrary.org/obo/CHEBI_754044"),
+}
+
 # Entity ID (a CURIE with the prefix of bioregistry.io) and URI of the species and of the imaging plane location.
 SPECIES_ENTITIES = {
     "Mus musculus": ("NCBITaxon:10090", "http://purl.obolibrary.org/obo/NCBITaxon_10090"),
@@ -39,8 +44,8 @@ def add_external_resources(nwbfile: NWBFile) -> None:
     """Link the species of the subject, the location of the imaging planes and the odorants to external resources.
 
     The odorants of the `odorant` column of the trials and odor_valve_openings tables are linked to their PubChem
-    compound. The empty channel and channels that odor.OdorConfig does not list have no compound. An odorant without
-    an entry in ODORANT_PUBCHEM_CIDS is left unlinked, with a warning.
+    compound, or to the entity of OTHER_ODORANT_ENTITIES (mineral oil, to ChEBI). The empty channel and channels that
+    odor.OdorConfig does not list have no entity. An odorant in neither map is left unlinked, with a warning.
     """
     herd = nwbfile.get_external_resources()
 
@@ -73,17 +78,18 @@ def add_external_resources(nwbfile: NWBFile) -> None:
         for odorant in sorted(set(table["odorant"][:])):
             if odorant in (EMPTY_CHANNEL_ODORANT, UNLISTED_ODORANT):
                 continue
-            if odorant not in ODORANT_PUBCHEM_CIDS:
+            if odorant in ODORANT_PUBCHEM_CIDS:
+                compound_id = ODORANT_PUBCHEM_CIDS[odorant]
+                entity_id = f"pubchem.compound:{compound_id}"
+                entity_uri = f"https://pubchem.ncbi.nlm.nih.gov/compound/{compound_id}"
+            elif odorant in OTHER_ODORANT_ENTITIES:
+                entity_id, entity_uri = OTHER_ODORANT_ENTITIES[odorant]
+            else:
                 unknown_odorants.add(odorant)
                 continue
-            compound_id = ODORANT_PUBCHEM_CIDS[odorant]
-            herd.add_ref(
-                container=table["odorant"],
-                key=odorant,
-                entity_id=f"pubchem.compound:{compound_id}",
-                entity_uri=f"https://pubchem.ncbi.nlm.nih.gov/compound/{compound_id}",
-            )
+            herd.add_ref(container=table["odorant"], key=odorant, entity_id=entity_id, entity_uri=entity_uri)
     if unknown_odorants:
         warnings.warn(
-            f"Odorants without a PubChem compound in ODORANT_PUBCHEM_CIDS, left unlinked: {sorted(unknown_odorants)}."
+            f"Odorants in neither ODORANT_PUBCHEM_CIDS nor OTHER_ODORANT_ENTITIES, left unlinked: "
+            f"{sorted(unknown_odorants)}."
         )
