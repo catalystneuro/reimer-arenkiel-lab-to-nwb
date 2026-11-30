@@ -123,7 +123,11 @@ def write_session(
         field = field_data.field
         # Field n of the database is the n-th ScanImage ROI from the top of the page.
         imaging_interface = Moss2026MesoscopeImagingInterface(
-            file_paths=file_paths, roi_index=field - 1, metadata_key=f"fov{field}", verbose=verbose
+            file_paths=file_paths,
+            roi_index=field - 1,
+            metadata_key=f"fov{field}",
+            channel_name=f"Channel {field_data.channel}",  # the channel the lab's pipeline segmented
+            verbose=verbose,
         )
         num_frames = imaging_interface.imaging_extractor.get_num_samples()
         if num_frames > len(frame_times):

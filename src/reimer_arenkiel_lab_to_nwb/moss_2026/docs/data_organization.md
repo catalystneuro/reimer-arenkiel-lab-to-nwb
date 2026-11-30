@@ -150,5 +150,8 @@ dataset of Table 1 of Moss et al. (2026) with the same number of ROIs.
 - Table 1 of the paper puts the 318-ROI dataset under mouse 4 with the 219-ROI one (sub-149); the lab's records put
   it under mouse 148.
 - The shared copy has the odor rig files and the pupil tracking only for sub-134 ses-22.
+- The TIFF files of sub-1716 ses-1 save two channels, the others one. The conversion reads the channel that
+  `meso.Segmentation` segmented, channel 1; its mean image matches the average image of the pipeline (r = 0.88 on
+  the first 100 frames of FOV1, against 0.20 for channel 2).
 - In sub-134 ses-22, sub-141 ses-5 and sub-141 ses-8, two channels were active during the scan and only channel 1
   was saved.

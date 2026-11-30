@@ -16,7 +16,14 @@ class Moss2026MesoscopeImagingInterface(ScanImageImagingInterface):
     display_name = "ScanImage Mesoscope Field Imaging"
     info = "Interface for one field of view of a ScanImage multi-ROI (mesoscope) acquisition."
 
-    def __init__(self, file_paths: list[FilePath], roi_index: int, metadata_key: str, verbose: bool = False):
+    def __init__(
+        self,
+        file_paths: list[FilePath],
+        roi_index: int,
+        metadata_key: str,
+        channel_name: str = "Channel 1",
+        verbose: bool = False,
+    ):
         """
         Parameters
         ----------
@@ -26,10 +33,13 @@ class Moss2026MesoscopeImagingInterface(ScanImageImagingInterface):
             Position of the field on the page, counted from the top and starting at 0.
         metadata_key : str
             Key of this field in the Ophys metadata.
+        channel_name : str, default: "Channel 1"
+            The saved ScanImage channel to read. Most sessions save one channel; sub-1716 ses-1 saves two, and
+            ScanImage names them "Channel 1" and "Channel 2".
         verbose : bool, default: False
         """
         self._roi_index = roi_index
-        super().__init__(file_paths=file_paths, metadata_key=metadata_key, verbose=verbose)
+        super().__init__(file_paths=file_paths, channel_name=channel_name, metadata_key=metadata_key, verbose=verbose)
 
     @classmethod
     def get_extractor_class(cls):
@@ -38,7 +48,11 @@ class Moss2026MesoscopeImagingInterface(ScanImageImagingInterface):
         return ScanImageMultiROIImagingExtractor
 
     def _initialize_extractor(self, interface_kwargs: dict):
-        self.extractor_kwargs = dict(file_paths=interface_kwargs["file_paths"], roi_index=self._roi_index)
+        self.extractor_kwargs = dict(
+            file_paths=interface_kwargs["file_paths"],
+            channel_name=interface_kwargs["channel_name"],
+            roi_index=self._roi_index,
+        )
         return self.get_extractor_class()(**self.extractor_kwargs)
 
     def get_metadata(self) -> DeepDict:
