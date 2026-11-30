@@ -9,20 +9,43 @@ ODORANT_NAME_CORRECTIONS = {"2-methypyrazine": "2-methylpyrazine"}
 EMPTY_CHANNEL_ODORANT = "empty"
 UNLISTED_ODORANT = "unconfigured channel"
 
+# The protocols of the dataset, the keys of SessionDescriptions in the metadata file.
+PROTOCOLS = ("block", "random")
+
+# In the block protocol, channel 1 is the empty channel: one channel is open at a time, and channel 1 carries the air
+# stream whenever no odor channel is open (in the valve pattern file of sub-134 ses-22, 9,400 openings and 95% of the
+# session). The recordings of sub-134 ses-22 and sub-141 ses-1 do not configure it.
+BLOCK_EMPTY_CHANNEL = 1
+
 # The version of the HED standard schema (https://www.hedtags.org) of the annotations.
 HED_SCHEMA_VERSION = "8.5.0"
 
 
-def get_hed_annotation(odorant: str) -> str:
-    """The HED annotation of a presentation of an odorant, as written by `normalize_odorant_name`.
+def get_odorant(odorant: str | None, channel: int | None, protocol: str) -> str:
+    """The odorant written for a valve opening: the configured name, normalized, or the odorant of an unconfigured
+    channel, which is the empty channel for channel 1 of the block protocol."""
+    if odorant is not None:
+        return normalize_odorant_name(odorant)
+    if protocol == "block" and channel == BLOCK_EMPTY_CHANNEL:
+        return EMPTY_CHANNEL_ODORANT
+    return UNLISTED_ODORANT
+
+
+def get_hed_annotation(odorant: str, protocol: str) -> str:
+    """The HED annotation of a presentation of an odorant, as written by `get_odorant`.
 
     Every presentation is a sensory event of the olfactory modality, labelled with the odorant. A HED label takes
     letters, digits, hyphens and underscores, so every other run of characters becomes one hyphen ("methyl salicylate"
     becomes "methyl-salicylate", "1,4-cineole" becomes "1-4-cineole"). The presentations of an odorant are also an
-    experimental stimulus; those of the empty channel and of a channel without configuration are not.
+    experimental stimulus, and so are those of the empty channel in the random-order protocol, where it is presented
+    like the odorants as the control. In the block protocol the empty channel carries the air stream between odor
+    presentations, and is not a stimulus; neither is a channel without configuration.
     """
+    if protocol not in PROTOCOLS:
+        raise ValueError(f"Unknown protocol {protocol!r}; expected one of {PROTOCOLS}.")
     label = re.sub(r"[^A-Za-z0-9_-]+", "-", odorant).strip("-")
-    if odorant in (EMPTY_CHANNEL_ODORANT, UNLISTED_ODORANT):
+    is_stimulus = odorant != UNLISTED_ODORANT and (odorant != EMPTY_CHANNEL_ODORANT or protocol == "random")
+    if not is_stimulus:
         return f"Sensory-event, Olfactory-presentation, Label/{label}"
     return f"Sensory-event, Experimental-stimulus, Olfactory-presentation, Label/{label}"
 

@@ -140,7 +140,9 @@ def write_session(
         data_interfaces[f"SegmentationFOV{field}"] = Moss2026SegmentationInterface(
             field_data=field_data, frame_times=frame_times, verbose=verbose
         )
-    data_interfaces["OdorTrials"] = Moss2026OdorTrialsInterface(session_data.valve_openings, verbose=verbose)
+    data_interfaces["OdorTrials"] = Moss2026OdorTrialsInterface(
+        session_data.valve_openings, protocol=session_info["protocol"], verbose=verbose
+    )
     if session_data.treadmill is not None:
         data_interfaces["Treadmill"] = Moss2026TreadmillInterface(session_data.treadmill, verbose=verbose)
     if session_data.respiration is not None:

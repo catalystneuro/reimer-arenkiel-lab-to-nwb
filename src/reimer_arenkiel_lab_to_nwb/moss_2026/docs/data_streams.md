@@ -95,11 +95,24 @@ channel, a few milliseconds apart.
   of the previous one, merged by `group_valve_openings` in `odor_trials.py`. Two channels can be open at the same
   time, so presentations can overlap.
 
+The empty channel has a different role in each protocol:
+
+- In the block protocol it is channel 1, and it carries the air stream whenever no odor channel is open. In the valve
+  pattern file of sub-134 ses-22 one channel is open at a time, with switches about 4 ms apart, and channel 1 is
+  open for 9,400 openings, 9,433 s of the 9,972 s session; 99 of the 100 odor presentations start right after an
+  opening of channel 1, and all 100 end right before one. Its rows in
+  `trials` are therefore the intervals between odor presentations, not stimuli.
+- In the random-order protocol it is presented like the odorants, 1 s at a time in random order, as the control. The
+  Methods describe this protocol as "11 different odors and mineral oil"; whether the empty vial held mineral oil is
+  not recorded.
+
 `read_session` left-joins `OdorTrials` with `OdorConfig`, so the openings of a channel that `OdorConfig` does not list
-are kept, with the odorant "unconfigured channel", a NaN concentration and an empty solution date, and a
-warning names the channel. The first published version, made with an inner join, has no openings of channel 1
-("Empty") in sub-134 ses-22 and sub-141 ses-1, while the valve pattern file of sub-134 ses-22 has 9,400. A channel
-missing from `OdorConfig` would explain it; the warning will tell.
+are kept, with a NaN concentration and an empty solution date, and a warning names the channel. In the block
+protocol an unlisted channel 1 is the empty channel and gets the odorant "empty"; any other unlisted channel gets
+"unconfigured channel" (`get_odorant` in `odor_trials.py`). The first published version, made with an inner join,
+has no openings of channel 1 in sub-134 ses-22 and sub-141 ses-1, while the valve pattern file of sub-134 ses-22
+has 9,400, as many as the Empty rows of the five other block sessions: `OdorConfig` does not list channel 1 for
+these two recordings.
 
 Odorant names are written in lower case, with "2-methypyrazine" corrected to "2-methylpyrazine"
 (`normalize_odorant_name`). `odor.OdorConfig` does not record the unit of the concentration and stores it with two
@@ -121,8 +134,8 @@ The odor presentations carry HED annotations, and some terms of the file are lin
   [HED](https://www.hedtags.org) annotation per presentation, from `get_hed_annotation` in `odor_trials.py`:
   `Sensory-event, Experimental-stimulus, Olfactory-presentation, Label/<odorant>`. A HED label takes letters, digits,
   hyphens and underscores, so other characters become hyphens (`Label/methyl-salicylate`, `Label/1-4-cineole`). The
-  presentations of the empty channel, and of a channel that `odor.OdorConfig` does not list, are not marked
-  `Experimental-stimulus`. The HED schema version, 8.5.0, is stored in `general/hed_schema` (`HedLabMetaData`).
+  empty channel is marked `Experimental-stimulus` in the random-order protocol, where it is the control, and not in
+  the block protocol, where it carries the air stream between presentations; an unconfigured channel never is. The HED schema version, 8.5.0, is stored in `general/hed_schema` (`HedLabMetaData`).
 - The HERD of the file (`general/external_resources`), written by `add_external_resources` in
   `external_resources.py`, links each odorant of the `odorant` column of `trials` and `odor_valve_openings` to its
   PubChem compound, the species to NCBI Taxonomy (`NCBITaxon:10090`), and the location of the imaging planes, "Main

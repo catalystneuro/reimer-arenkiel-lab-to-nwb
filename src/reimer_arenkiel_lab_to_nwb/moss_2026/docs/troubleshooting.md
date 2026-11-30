@@ -26,7 +26,7 @@ still converted.
 | Message | Meaning | What to do |
 | --- | --- | --- |
 | `Streams left out of <scan>, their files are not in ...: ...` | a requested optional stream has no file in the scan folder | nothing, if the session has no such recording (only sub-134 ses-22 has pupil tracking in the shared data) |
-| "odor.OdorConfig does not list channels [...]; their openings have no odorant." | `odor.OdorTrials` has openings of a channel without configuration | the openings are written with the odorant "unconfigured channel"; ask the lab what the channel delivered |
+| "odor.OdorConfig does not list channels [...]; their openings have no odorant." | `odor.OdorTrials` has openings of a channel without configuration | the openings are written with the odorant "unconfigured channel", or "empty" for channel 1 of a block-protocol session; for another channel, check what it delivered |
 | "Skipping ... (already exists). Pass overwrite=True to convert it again." | `convert_all_sessions` found the NWB file | set `overwrite=True` to convert it again |
 | "Odorants without a PubChem compound in ODORANT_PUBCHEM_CIDS, left unlinked: [...]" | the session has an odorant that `external_resources.py` does not list | add it (see [Metadata](metadata.md#adding-an-odorant)) |
 

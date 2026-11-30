@@ -16,10 +16,11 @@ from pynwb.ophys import Fluorescence, ImageSegmentation, RoiResponseSeries
 
 from ..odor_trials import (
     HED_SCHEMA_VERSION,
+    PROTOCOLS,
     UNLISTED_ODORANT,
     get_hed_annotation,
+    get_odorant,
     group_valve_openings,
-    normalize_odorant_name,
 )
 from ..session_data import FieldData, RespirationData, TreadmillData
 
@@ -27,7 +28,8 @@ VALVE_COLUMN_DESCRIPTIONS = dict(
     channel="The olfactometer channel that delivered the odorant.",
     odorant=(
         "The odorant of the channel, in lower case, with '2-methypyrazine' corrected to '2-methylpyrazine'. 'empty' "
-        f"is the channel without odorant. '{UNLISTED_ODORANT}' marks a channel that has no odorant configured for the "
+        "is the channel without odorant; in the block protocol it is channel 1, which carries the air stream whenever "
+        f"no odor channel is open. '{UNLISTED_ODORANT}' marks another channel that has no odorant configured for the "
         "recording."
     ),
     concentration=(
@@ -36,6 +38,21 @@ VALVE_COLUMN_DESCRIPTIONS = dict(
         "by volume in mineral oil, recorded as 0.1. NaN for a channel without configuration."
     ),
     solution_date="The date the odorant solution was made, empty for a channel without configuration.",
+)
+
+# What the rows of the empty channel are, in the description of the trials table, and which presentations are not a
+# stimulus, in the description of the HED column, by protocol.
+EMPTY_CHANNEL_NOTES = dict(
+    block=(
+        "The rows of the empty channel are the intervals between odor presentations, when the air stream runs through "
+        "the empty channel."
+    ),
+    random="The empty channel is presented like the odorants, as the control.",
+)
+HED_NOT_STIMULUS = dict(
+    block="the channel is the empty one, which carries the air stream between odor presentations, or one without "
+    "configuration.",
+    random="the channel has no configuration.",
 )
 
 
@@ -136,24 +153,29 @@ class Moss2026OdorTrialsInterface(BaseDataInterface):
     display_name = "Moss 2026 odor trials"
     info = "Olfactometer valve openings and the odor presentations they form."
 
-    def __init__(self, valve_openings: list[dict], verbose: bool = False):
+    def __init__(self, valve_openings: list[dict], protocol: str, verbose: bool = False):
         """
         Parameters
         ----------
         valve_openings : list of dict
             One dict per opening of one olfactometer channel, with start_time, stop_time, channel, odorant,
             concentration and solution_date. An odorant of None marks a channel the source does not list.
+        protocol : str
+            "block" or "random", the protocol of the session. In the block protocol, channel 1 is the empty channel
+            and carries the air stream between odor presentations; in the random-order protocol the empty channel is
+            presented like the odorants, as the control.
         verbose : bool, default: False
         """
+        if protocol not in PROTOCOLS:
+            raise ValueError(f"Unknown protocol {protocol!r}; expected one of {PROTOCOLS}.")
+        self.protocol = protocol
         self.valve_openings = sorted(
             (
                 dict(
                     start_time=float(opening["start_time"]),
                     stop_time=float(opening["stop_time"]),
                     channel=int(opening["channel"]),
-                    odorant=(
-                        UNLISTED_ODORANT if opening["odorant"] is None else normalize_odorant_name(opening["odorant"])
-                    ),
+                    odorant=get_odorant(opening["odorant"], opening["channel"], protocol),
                     concentration=np.nan if opening["concentration"] is None else float(opening["concentration"]),
                     solution_date="" if opening["solution_date"] is None else str(opening["solution_date"]),
                 )
@@ -182,7 +204,8 @@ class Moss2026OdorTrialsInterface(BaseDataInterface):
             description=(
                 "One row per odor presentation: consecutive openings of the same olfactometer channel in "
                 "odor_valve_openings, each starting within 0.1 s of the end of the previous one, merged into one "
-                "interval. More than one channel can be open at the same time, so presentations can overlap."
+                "interval. More than one channel can be open at the same time, so presentations can overlap. "
+                + EMPTY_CHANNEL_NOTES[self.protocol]
             ),
         )
         for name, description in VALVE_COLUMN_DESCRIPTIONS.items():
@@ -200,11 +223,11 @@ class Moss2026OdorTrialsInterface(BaseDataInterface):
             name="HED",
             description=(
                 f"HED annotation of the presentation (HED schema {HED_SCHEMA_VERSION}): a sensory event of the "
-                "olfactory modality, labelled with the odorant, and an experimental stimulus unless the channel is "
-                "the empty one or one without configuration."
+                "olfactory modality, labelled with the odorant, and an experimental stimulus unless "
+                + HED_NOT_STIMULUS[self.protocol]
             ),
             col_cls=HedTags,
-            data=[get_hed_annotation(presentation["odorant"]) for presentation in presentations],
+            data=[get_hed_annotation(presentation["odorant"], self.protocol) for presentation in presentations],
         )
 
 

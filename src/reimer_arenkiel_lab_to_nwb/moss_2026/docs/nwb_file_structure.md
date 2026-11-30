@@ -54,7 +54,9 @@ of their field when both have the same number of samples.
 
 `trials` has one row per odor presentation with `start_time`, `stop_time`, `channel`, `odorant`, `concentration`,
 `solution_date`, `num_valve_openings` and `HED`, the HED annotation of the presentation (see
-[Data streams](data_streams.md#annotations)). Presentations of channels open at the same time overlap. The openings
+[Data streams](data_streams.md#annotations)). Presentations of channels open at the same time overlap. In the block
+protocol the rows of the empty channel are the intervals between odor presentations; in the random-order protocol
+the empty channel is a control stimulus (see [Data streams](data_streams.md#odor-delivery)). The openings
 that make them up are in `intervals/odor_valve_openings`, with the columns from `channel` to `solution_date`.
 
 ## External resources
