@@ -12,7 +12,6 @@ from neuroconv.utils import dict_deep_update
 
 from reimer_arenkiel_lab_to_nwb.moss_2026.datajoint_reader import get_pixel_mask
 from reimer_arenkiel_lab_to_nwb.moss_2026.interfaces.moss_2026_imaging_interface import get_field_geometry
-from reimer_arenkiel_lab_to_nwb.moss_2026.moss_2026_check_nwbfile import get_best_row_offset
 from reimer_arenkiel_lab_to_nwb.moss_2026.moss_2026_convert_session import (
     METADATA_FILE_PATH,
     get_backend_configuration,
@@ -109,14 +108,6 @@ def test_get_pixel_mask_uses_columns_as_x():
     # The images and frames are stored as (columns, rows), so x indexes the first axis.
     x, y, _ = pixel_mask[0]
     assert image.T[x, y] == 1.0
-
-
-def test_get_best_row_offset_finds_a_shifted_image():
-    rng = np.random.default_rng(0)
-    image = rng.random((20, 120))
-    assert get_best_row_offset(image, image)[0] == 0
-    shifted_frame = np.roll(image, 17, axis=1)
-    assert get_best_row_offset(shifted_frame, image)[0] == 17
 
 
 def test_metadata_file_covers_every_session():

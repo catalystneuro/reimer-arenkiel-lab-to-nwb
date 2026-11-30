@@ -55,11 +55,9 @@ script, and run:
 
 ```bash
 python src/reimer_arenkiel_lab_to_nwb/moss_2026/moss_2026_convert_all_sessions.py
-python src/reimer_arenkiel_lab_to_nwb/moss_2026/moss_2026_check_nwbfile.py <output folder>/sub-134_ses-22.nwb
 ```
 
-The first writes one NWB file per session to the output folder and an NWB Inspector report next to them; the second
-checks a converted file: frame counts, timestamps, and the overlay of the ROIs on the raw imaging. See
+This writes one NWB file per session to the output folder and an NWB Inspector report next to them. See
 [Converting sessions](src/reimer_arenkiel_lab_to_nwb/moss_2026/docs/converting_sessions.md).
 
 ## Documentation
@@ -75,7 +73,7 @@ The Moss 2026 conversion, in [moss_2026/docs/](src/reimer_arenkiel_lab_to_nwb/mo
 - [Data organization](src/reimer_arenkiel_lab_to_nwb/moss_2026/docs/data_organization.md): the experiment, the
   DataJoint tables, the raw files of a scan and the sessions.
 - [Converting sessions](src/reimer_arenkiel_lab_to_nwb/moss_2026/docs/converting_sessions.md): the database
-  connection, choosing the streams, converting and checking sessions, and the output files.
+  connection, choosing the streams, converting sessions, and the output files.
 - [Data streams](src/reimer_arenkiel_lab_to_nwb/moss_2026/docs/data_streams.md): each data stream, where it comes
   from, and how the clocks of the rigs are aligned.
 - [Metadata](src/reimer_arenkiel_lab_to_nwb/moss_2026/docs/metadata.md): the metadata file, adding a session or a
@@ -96,7 +94,6 @@ from DANDI and shows each data stream (see [tutorial/README.md](src/reimer_arenk
 src/reimer_arenkiel_lab_to_nwb/moss_2026/
 ├── moss_2026_convert_session.py        conversion of one session: session_to_nwb and write_session
 ├── moss_2026_convert_all_sessions.py   conversion of all sessions, with the NWB Inspector report
-├── moss_2026_check_nwbfile.py          checks of a converted file
 ├── datajoint_reader.py                 reads a session from the lab's DataJoint database
 ├── session_data.py                     the data of a session that the lab's pipeline computed
 ├── odor_trials.py                      merges valve openings into odor presentations, and their HED annotation

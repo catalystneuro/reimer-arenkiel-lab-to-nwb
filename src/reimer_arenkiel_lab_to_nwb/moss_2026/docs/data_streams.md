@@ -64,8 +64,6 @@ of that frame on the odor clock, in America/Chicago.
 The masks of `meso.Segmentation.Mask` are flat indices into the (rows, columns) summary image of their field, in
 column-major order. `read_field` converts them to pixel masks with x the column and y the row, and transposes the
 summary images, so that masks and images lie on the frames, which are stored in (columns, rows) order.
-`moss_2026_check_nwbfile.py` checks this: the average image matches the mean of the first raw frames at a row offset
-of 0.
 
 The traces of `meso.Fluorescence.Trace` are written as they are stored: fluorescence extracted from each ROI, not
 converted to dF/F, filtered or normalized. The paper's analysis converts them to dF/F and median filters them. When

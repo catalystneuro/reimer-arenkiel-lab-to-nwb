@@ -69,16 +69,6 @@ See [Troubleshooting](troubleshooting.md).
 Then NWB Inspector, with the DANDI configuration, checks the files written by the run and saves its report as
 `inspector_report.txt` next to them. A file with `CRITICAL` messages cannot be uploaded to DANDI.
 
-## 3. Check a file
-
-```bash
-python src/reimer_arenkiel_lab_to_nwb/moss_2026/moss_2026_check_nwbfile.py <output folder>/sub-134_ses-22.nwb
-```
-
-This prints, for each field, the number of frames and trace samples, whether the traces link to the frame times, the
-extent of the ROIs, and the row offset at which the average image matches the mean of the first raw frames, which is
-0 when the ROIs lie on the imaging. It also prints the session start, the subject, the trials and the wheel.
-
 ## Output folder
 
 ```text

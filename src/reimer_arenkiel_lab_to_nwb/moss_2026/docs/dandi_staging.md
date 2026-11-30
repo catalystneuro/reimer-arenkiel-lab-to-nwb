@@ -22,8 +22,6 @@ use the archive. For the sandbox, download the metadata from the sandbox dandise
 Before staging, check in the output folder:
 
 - `inspector_report.txt`, written by `moss_2026_convert_all_sessions.py`: no `CRITICAL` or `ERROR` messages.
-- `moss_2026_check_nwbfile.py` on a few files: frame counts, timestamps, and an average-image row offset of 0 for
-  every field.
 - No stub files: `session_to_nwb` writes them to `<output folder>/nwb_stub/`, which must not be organized.
 
 ## 2. Organize

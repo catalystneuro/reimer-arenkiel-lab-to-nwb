@@ -39,7 +39,6 @@ the dataset it converts:
 | metadata file (`*_metadata.yaml`) | The metadata that is not in the data files or the database, such as the experiment description, devices, imaging planes and subject genotypes. |
 | session conversion (`*_convert_session.py`) | Reads a session, finds the raw files of its scan, builds its metadata, runs the interfaces and writes the file. |
 | batch conversion (`*_convert_all_sessions.py`) | Converts every session and inspects the files. |
-| checks (`*_check_nwbfile.py`) | Dataset-specific checks of a written file. |
 | `docs/` and `tutorial/` | How to run the conversion, and a notebook that reads the files. |
 
 ## From recordings to DANDI
