@@ -90,7 +90,8 @@ class Moss2026SegmentationInterface(BaseDataInterface):
             name=f"plane_segmentation_{field_name}",
             description=(
                 f"Glomerular ROIs of FOV{data.field}, channel {data.channel}, drawn by hand in the lab's pipeline "
-                "(meso.Segmentation.Mask). Pixel x is the column and y the row of the field."
+                "(meso.Segmentation.Mask). Pixel x is the column and y the row of the field. The raw imaging is not motion "
+                "corrected, so over the session its frames can move by a pixel or two against these ROIs."
             ),
             imaging_plane=nwbfile.imaging_planes[f"imaging_plane_FOV{data.field}"],
         )

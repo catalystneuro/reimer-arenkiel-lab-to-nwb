@@ -63,7 +63,22 @@ of that frame on the odor clock, in America/Chicago.
 
 The masks of `meso.Segmentation.Mask` are flat indices into the (rows, columns) summary image of their field, in
 column-major order. `read_field` converts them to pixel masks with x the column and y the row, and transposes the
-summary images, so that masks and images lie on the frames, which are stored in (columns, rows) order.
+summary images, so that masks and images are in the axis order of the frames, (columns, rows).
+
+The raw imaging is written as ScanImage recorded it, without motion correction, while the summary images and the
+ROIs come from the lab's pipeline. Over a session the raw frames can therefore move against the ROIs. Measured in 20
+windows of 100 frames across the recording, by the shift at which the mean of the window best matches the average
+image:
+
+| Session | Shift of the raw frames against the average image |
+| --- | --- |
+| sub-134 ses-22 | up to 1.7 columns at the start and 2 rows at the end, near 0 in the middle; the three fields move together |
+| sub-148 ses-3 | within 0.3 pixels, and up to 0.8 columns in a few windows of FOV3 |
+| sub-126 ses-1 | 0.1 to 0.6 columns in FOV1 and FOV2 throughout, near 0 in FOV3 |
+
+A pixel is about 5 µm. A shift that changes over the session is the motion of the brain, not an offset of the
+conversion, which cuts each field from the page at whole pixels. To overlay the ROIs on raw frames, register the frames
+to the average image first. The per-frame shifts of the lab's motion correction are not in the files.
 
 The traces of `meso.Fluorescence.Trace` are written as they are stored: fluorescence extracted from each ROI, not
 converted to dF/F, filtered or normalized. The paper's analysis converts them to dF/F and median filters them. When

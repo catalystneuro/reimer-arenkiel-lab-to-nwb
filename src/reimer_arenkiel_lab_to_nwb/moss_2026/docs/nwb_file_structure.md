@@ -40,8 +40,12 @@ valve openings have their own table, and the optional streams can be added.
 
 Each field has its own `TwoPhotonSeries` and imaging plane. The imaging plane gives the corner of the field in the
 ScanImage scan coordinates (`origin_coords`), its pixel size (`grid_spacing`) and, through the series, its field of
-view. The pixel masks of the ROIs give each pixel as (x, y, weight), with x the column and y the row of the field, so
-they lie on the frames and the summary images, which are all stored in (columns, rows) order.
+view. The pixel masks of the ROIs give each pixel as (x, y, weight), with x the column and y the row of the field, in the
+(columns, rows) order of the frames and the summary images.
+
+The raw imaging is not motion corrected; the ROIs and summary images come from the lab's pipeline. Over a session
+the raw frames can move against the ROIs by a pixel or two (see
+[Data streams](data_streams.md#segmentation-and-fluorescence)).
 
 The fluorescence traces are those of the lab's pipeline, not dF/F. Their timestamps link to those of the raw imaging
 of their field when both have the same number of samples.
