@@ -66,9 +66,8 @@ ODORANT_PUBCHEM_CIDS = {
 
 ## Adding a subject
 
-The genotype is set for the mice of Moss et al. (2026), from the Key Resources Table and the Methods (Thy1-GCaMP6f,
-line GP5.11). Mice 124, 125, 126 and 1716 appear only in random-order sessions, and their line is not stated, so they
-have no entry. To add one:
+Every mouse of the dataset has the genotype of the Key Resources Table and the Methods of Moss et al. (2026)
+(Thy1-GCaMP6f, line GP5.11), the mice of the random-order sessions included. To add one:
 
 ```yaml
 Subjects:
