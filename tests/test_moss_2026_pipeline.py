@@ -14,8 +14,8 @@ from reimer_arenkiel_lab_to_nwb.moss_2026.interfaces import (
     Moss2026SegmentationInterface,
     Moss2026TreadmillInterface,
 )
-from reimer_arenkiel_lab_to_nwb.moss_2026.interfaces.pipeline_data_interfaces import UNLISTED_ODORANT
 from reimer_arenkiel_lab_to_nwb.moss_2026.moss_2026_convert_session import get_subject_metadata, write_session
+from reimer_arenkiel_lab_to_nwb.moss_2026.odor_trials import HED_SCHEMA_VERSION, UNLISTED_ODORANT, get_hed_annotation
 from reimer_arenkiel_lab_to_nwb.moss_2026.session_data import FieldData, SessionData, TreadmillData
 
 
@@ -87,6 +87,8 @@ def test_odor_trials_interface_writes_unlisted_channels_and_presentations():
     trials = nwbfile.trials.to_dataframe()
     assert list(trials["odorant"]) == ["eugenol", UNLISTED_ODORANT]
     assert list(trials["num_valve_openings"]) == [5, 1]
+    assert list(trials["HED"]) == [get_hed_annotation("eugenol"), get_hed_annotation(UNLISTED_ODORANT)]
+    assert nwbfile.lab_meta_data["hed_schema"].hed_schema_version == HED_SCHEMA_VERSION
 
 
 def test_segmentation_interface_writes_masks_images_and_traces_on_the_frame_times():

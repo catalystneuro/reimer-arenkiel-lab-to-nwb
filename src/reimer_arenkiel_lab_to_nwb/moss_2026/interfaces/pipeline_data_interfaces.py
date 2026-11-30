@@ -5,6 +5,7 @@ source a reader took them from.
 """
 
 import numpy as np
+from ndx_hed import HedLabMetaData, HedTags
 from neuroconv import BaseDataInterface
 from neuroconv.tools.nwb_helpers import get_module
 from pynwb import NWBFile, TimeSeries
@@ -13,10 +14,14 @@ from pynwb.epoch import TimeIntervals
 from pynwb.image import GrayscaleImage
 from pynwb.ophys import Fluorescence, ImageSegmentation, RoiResponseSeries
 
-from ..odor_trials import group_valve_openings, normalize_odorant_name
+from ..odor_trials import (
+    HED_SCHEMA_VERSION,
+    UNLISTED_ODORANT,
+    get_hed_annotation,
+    group_valve_openings,
+    normalize_odorant_name,
+)
 from ..session_data import FieldData, RespirationData, TreadmillData
-
-UNLISTED_ODORANT = "not listed in odor.OdorConfig"
 
 VALVE_COLUMN_DESCRIPTIONS = dict(
     channel="The olfactometer channel that delivered the odorant.",
@@ -184,8 +189,22 @@ class Moss2026OdorTrialsInterface(BaseDataInterface):
         nwbfile.add_trial_column(
             name="num_valve_openings", description="The number of rows of odor_valve_openings in this presentation."
         )
-        for presentation in group_valve_openings(self.valve_openings):
+        presentations = group_valve_openings(self.valve_openings)
+        for presentation in presentations:
             nwbfile.add_trial(**presentation)
+
+        if "hed_schema" not in nwbfile.lab_meta_data:
+            nwbfile.add_lab_meta_data(HedLabMetaData(hed_schema_version=HED_SCHEMA_VERSION))
+        nwbfile.trials.add_column(
+            name="HED",
+            description=(
+                f"HED annotation of the presentation (HED schema {HED_SCHEMA_VERSION}): a sensory event of the "
+                "olfactory modality, labelled with the odorant, and an experimental stimulus unless the channel is "
+                "the empty one or one that odor.OdorConfig does not list."
+            ),
+            col_cls=HedTags,
+            data=[get_hed_annotation(presentation["odorant"]) for presentation in presentations],
+        )
 
 
 class Moss2026TreadmillInterface(BaseDataInterface):

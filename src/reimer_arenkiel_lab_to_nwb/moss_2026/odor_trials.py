@@ -1,6 +1,29 @@
-"""Build odor presentations from the single valve openings of odor.OdorTrials."""
+"""Build odor presentations from the single valve openings of odor.OdorTrials, and annotate them with HED."""
+
+import re
 
 ODORANT_NAME_CORRECTIONS = {"2-methypyrazine": "2-methylpyrazine"}
+
+# The odorant of the channel without odorant, and the odorant written for a channel that odor.OdorConfig does not list.
+EMPTY_CHANNEL_ODORANT = "empty"
+UNLISTED_ODORANT = "not listed in odor.OdorConfig"
+
+# The version of the HED standard schema (https://www.hedtags.org) of the annotations.
+HED_SCHEMA_VERSION = "8.5.0"
+
+
+def get_hed_annotation(odorant: str) -> str:
+    """The HED annotation of a presentation of an odorant, as written by `normalize_odorant_name`.
+
+    Every presentation is a sensory event of the olfactory modality, labelled with the odorant. A HED label takes
+    letters, digits, hyphens and underscores, so every other run of characters becomes one hyphen ("methyl salicylate"
+    becomes "methyl-salicylate", "1,4-cineole" becomes "1-4-cineole"). The presentations of an odorant are also an
+    experimental stimulus; those of the empty channel and of a channel without configuration are not.
+    """
+    label = re.sub(r"[^A-Za-z0-9_-]+", "-", odorant).strip("-")
+    if odorant in (EMPTY_CHANNEL_ODORANT, UNLISTED_ODORANT):
+        return f"Sensory-event, Olfactory-presentation, Label/{label}"
+    return f"Sensory-event, Experimental-stimulus, Olfactory-presentation, Label/{label}"
 
 
 def normalize_odorant_name(name: str) -> str:

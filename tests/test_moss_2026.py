@@ -18,7 +18,30 @@ from reimer_arenkiel_lab_to_nwb.moss_2026.moss_2026_convert_session import (
     get_backend_configuration,
     get_session_description,
 )
-from reimer_arenkiel_lab_to_nwb.moss_2026.odor_trials import group_valve_openings, normalize_odorant_name
+from reimer_arenkiel_lab_to_nwb.moss_2026.odor_trials import (
+    EMPTY_CHANNEL_ODORANT,
+    HED_SCHEMA_VERSION,
+    UNLISTED_ODORANT,
+    get_hed_annotation,
+    group_valve_openings,
+    normalize_odorant_name,
+)
+
+
+# The odorants of the published DANDI:001170, as normalize_odorant_name writes them.
+PUBLISHED_ODORANTS = [
+    "1,4-cineole",
+    "2-ethylphenol",
+    "2-methylpyrazine",
+    "acetophenone",
+    "allyl sulfide",
+    "anisaldehyde",
+    "anisole",
+    "eugenol",
+    "isoeugenol",
+    "methyl salicylate",
+    "trans-cinnamaldehyde",
+]
 
 
 def make_opening(start_time, channel, odorant="eugenol"):
@@ -57,6 +80,22 @@ def test_normalize_odorant_name():
     assert normalize_odorant_name("2-methypyrazine") == "2-methylpyrazine"
     assert normalize_odorant_name("Anisole") == normalize_odorant_name("anisole") == "anisole"
     assert normalize_odorant_name("Methyl Salicylate") == "methyl salicylate"
+
+
+def test_get_hed_annotation_is_valid_hed_for_every_odorant():
+    from hed.errors import get_printable_issue_string
+    from hed.models import HedString
+    from hed.schema import load_schema_version
+
+    hed_schema = load_schema_version(HED_SCHEMA_VERSION)
+    for odorant in [*PUBLISHED_ODORANTS, EMPTY_CHANNEL_ODORANT, UNLISTED_ODORANT]:
+        annotation = get_hed_annotation(odorant)
+        issues = HedString(annotation, hed_schema).validate()
+        assert not issues, get_printable_issue_string(issues)
+    assert get_hed_annotation("1,4-cineole").endswith("Label/1-4-cineole")
+    assert "Experimental-stimulus" in get_hed_annotation("methyl salicylate")
+    assert "Experimental-stimulus" not in get_hed_annotation(EMPTY_CHANNEL_ODORANT)
+    assert get_hed_annotation(UNLISTED_ODORANT).endswith("Label/not-listed-in-odor-OdorConfig")
 
 
 def test_get_pixel_mask_uses_columns_as_x():

@@ -1,8 +1,11 @@
-"""Check a converted NWB file: frame counts, timestamps, the overlay of the ROIs on the raw imaging, and metadata."""
+"""Check a converted NWB file: frame counts, timestamps, the overlay of the ROIs on the raw imaging, the HED
+annotations and metadata."""
 
 import sys
 
 import numpy as np
+from hed.errors import get_printable_issue_string
+from ndx_hed.utils.hed_nwb_validator import HedNWBValidator
 from pynwb import read_nwb
 
 
@@ -66,6 +69,15 @@ def check_nwbfile(nwbfile_path: str, num_frames_for_mean: int = 100) -> None:
         if name in nwbfile.acquisition:
             print(f"  {name}: {nwbfile.acquisition[name].description}")
     print(f"  treadmill_velocity: {nwbfile.processing['behavior']['treadmill_velocity'].description}")
+
+    hed_metadata = nwbfile.lab_meta_data.get("hed_schema")
+    if hed_metadata is None:
+        print("  HED: no HED schema in the file")
+    else:
+        issues = HedNWBValidator(hed_metadata).validate_file(nwbfile)
+        print(f"  HED schema {hed_metadata.hed_schema_version}: {len(issues)} validation issues")
+        if issues:
+            print(get_printable_issue_string(issues))
 
 
 if __name__ == "__main__":

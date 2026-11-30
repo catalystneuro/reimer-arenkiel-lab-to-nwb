@@ -2,6 +2,7 @@ neuroconv[scanimage,video,deeplabcut]==0.10.2
 roiextractors==0.11.0
 pynwb==4.2.0
 hdmf==6.2.0
+ndx-hed==0.3.0
 nwbinspector==0.7.2
 datajoint==0.14.9
 # neuroconv 0.10.2 imports zarr 2 APIs but does not cap zarr or hdmf-zarr, so pin both
