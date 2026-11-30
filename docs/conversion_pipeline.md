@@ -56,8 +56,6 @@ A conversion runs in these steps:
 ## Keeping a conversion correct
 
 - Metadata lives in a YAML file, so that it can be corrected and reviewed without changing code.
-- Tests cover the parts that need neither the database nor the raw files, such as the clock conversions and the
-  handling of ROI masks, so that they run anywhere.
 - NWB Inspector runs after converting and DANDI validation before uploading, so that problems in the files are found
   before they are shared.
 

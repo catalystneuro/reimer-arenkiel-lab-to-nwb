@@ -5,4 +5,4 @@ dependencies:
 - python=3.12
 - pip
 - pip:
-  - -e .[test]  # installs requirements.txt and the test dependencies
+  - -e .  # installs requirements.txt

@@ -29,9 +29,8 @@ conda activate reimer_arenkiel_lab_to_nwb_env
 ```
 
 This creates a conda environment with the package installed in editable mode, with the pinned versions of
-`requirements.txt` and the test dependencies, so that changes to the code and metadata files apply without installing
-again. Without conda, use Python 3.10 or later and run `pip install --editable ".[test]"` in the cloned folder. Run
-the tests with `pytest tests`.
+`requirements.txt`, so that changes to the code and metadata files apply without installing again. Without conda, use
+Python 3.10 or later and run `pip install --editable .` in the cloned folder.
 
 The lab's pipeline uses the DataJoint 0.x API, so `datajoint` is pinned to 0.14.9. Do not upgrade it to 2.x.
 
@@ -105,7 +104,6 @@ src/reimer_arenkiel_lab_to_nwb/moss_2026/
 ├── docs/                               documentation of this conversion
 └── tutorial/                           example notebook
 docs/                                   documentation of the conversion pipeline in general
-tests/                                  tests that need neither the database nor the raw files
 ```
 
 ## Citation
