@@ -17,6 +17,8 @@ odor clock, from the session start time (in America/Chicago), which is the wall-
 | `general/optophysiology/imaging_plane_FOV<n>` | the imaging plane of field n: position, pixel size, indicator, optical channel |
 | `general/devices` | the mesoscope, and the cameras and PID when present |
 | `general/subject` | subject ID, species, sex, date of birth and genotype |
+| `general/hed_schema` | the version of the HED schema of the `HED` column of `trials` |
+| `general/external_resources` | the HERD: links of the odorants, the species and the imaging plane location to PubChem, NCBI Taxonomy and the Allen Mouse Brain Atlas |
 
 With the optional streams (see [Data streams](data_streams.md#streams)):
 
@@ -47,8 +49,16 @@ of their field when both have the same number of samples.
 ## Trials
 
 `trials` has one row per odor presentation with `start_time`, `stop_time`, `channel`, `odorant`, `concentration`,
-`solution_date` and `num_valve_openings`. Presentations of channels open at the same time overlap. The openings that
-make them up are in `intervals/odor_valve_openings`, with the same columns.
+`solution_date`, `num_valve_openings` and `HED`, the HED annotation of the presentation (see
+[Data streams](data_streams.md#annotations)). Presentations of channels open at the same time overlap. The openings
+that make them up are in `intervals/odor_valve_openings`, with the columns from `channel` to `solution_date`.
+
+## External resources
+
+`nwbfile.external_resources.to_dataframe()` lists the links of the HERD: for each linked term (`key`), the object
+and column or attribute it is in, and the entity it is linked to (`entity_id`, `entity_uri`), for example
+`methyl salicylate` in the `odorant` column of `trials`, linked to `pubchem.compound:4133`.
+
 
 ## Reading a file
 
@@ -67,7 +77,8 @@ with NWBHDF5IO("sub-134_ses-22.nwb", "r") as io:
     rois = ophys["image_segmentation"]["plane_segmentation_FOV1_channel1"].to_dataframe()
     average_image = ophys["average_images"]["average_image_FOV1_channel1"].data[:]
 
-    trials = nwbfile.trials.to_dataframe()
+    trials = nwbfile.trials.to_dataframe()  # with the HED annotation of each presentation in trials["HED"]
+    external_resources = nwbfile.external_resources.to_dataframe()
     wheel = nwbfile.acquisition["treadmill_position"]
 ```
 

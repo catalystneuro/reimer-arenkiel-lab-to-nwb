@@ -100,6 +100,26 @@ Known differences in the source:
   and anisaldehyde where the Methods name 2-ethylpyrazine and isoamyl acetate.
 - In sub-141 ses-5 the Empty channel has a concentration of 0.1.
 
+## Annotations
+
+The odor presentations carry HED annotations, and some terms of the file are linked to ontologies and databases:
+
+- `trials` has a `HED` column (`HedTags` of [ndx-hed](https://github.com/hed-standard/ndx-hed)) with one
+  [HED](https://www.hedtags.org) annotation per presentation, from `get_hed_annotation` in `odor_trials.py`:
+  `Sensory-event, Experimental-stimulus, Olfactory-presentation, Label/<odorant>`. A HED label takes letters, digits,
+  hyphens and underscores, so other characters become hyphens (`Label/methyl-salicylate`, `Label/1-4-cineole`). The
+  presentations of the empty channel, and of a channel that `odor.OdorConfig` does not list, are not marked
+  `Experimental-stimulus`. The HED schema version, 8.5.0, is stored in `general/hed_schema` (`HedLabMetaData`).
+- The HERD of the file (`general/external_resources`), written by `add_external_resources` in
+  `external_resources.py`, links each odorant of the `odorant` column of `trials` and `odor_valve_openings` to its
+  PubChem compound, the species to NCBI Taxonomy (`NCBITaxon:10090`), and the location of the imaging planes, "Main
+  olfactory bulb", to structure 507 of the Allen Mouse Brain Atlas (`MBA:507`). The compound of an odorant is the
+  one PubChem gives for its name. `odor.OdorConfig` records the isomer of neither anisaldehyde nor isoeugenol;
+  PubChem gives 4-methoxybenzaldehyde (CID 31244) and (E)-isoeugenol (CID 853433) for these names.
+
+The genotype is not linked: the Methods of Moss et al. (2026) give line GP5.11 with JAX stock 025393, but that stock
+is line GP5.17 (C57BL/6J-Tg(Thy1-GCaMP6f)GP5.17Dkim/J), and line GP5.11 is stock 024339.
+
 ## Wheel
 
 `treadmill.Treadmill` gives the wheel position (`treadmill_raw`) and velocity (`treadmill_vel`) on the behavior clock.

@@ -99,7 +99,8 @@ src/reimer_arenkiel_lab_to_nwb/moss_2026/
 ├── moss_2026_check_nwbfile.py          checks of a converted file
 ├── datajoint_reader.py                 reads a session from the lab's DataJoint database
 ├── session_data.py                     the data of a session that the lab's pipeline computed
-├── odor_trials.py                      merges valve openings into odor presentations
+├── odor_trials.py                      merges valve openings into odor presentations, and their HED annotation
+├── external_resources.py               links odorants, species and brain region to PubChem, NCBI Taxonomy, Allen
 ├── optional_streams.py                 the recorded streams that the paper does not use, switchable one by one
 ├── interfaces/                         data interfaces (mesoscope fields, pipeline data, behavior and odor rigs)
 │                                       and the rig clocks

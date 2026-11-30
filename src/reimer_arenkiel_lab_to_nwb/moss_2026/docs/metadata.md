@@ -51,6 +51,19 @@ Sessions:
 et al. (2026), add `paper_dataset` (for example `m5 s1`) and `num_rois`, the number of ROIs it was matched by; the
 session description then names it.
 
+## Adding an odorant
+
+`add_external_resources` links each odorant to its PubChem compound through `ODORANT_PUBCHEM_CIDS` in
+`external_resources.py`, keyed by the name as the file writes it (lower case). An odorant without an entry is
+written, but not linked, and the conversion warns. Add the compound ID that PubChem gives for the name:
+
+```python
+ODORANT_PUBCHEM_CIDS = {
+    ...
+    "geraniol": 637566,
+}
+```
+
 ## Adding a subject
 
 The genotype is set for the mice of Moss et al. (2026), from the Key Resources Table and the Methods (Thy1-GCaMP6f,

@@ -5,7 +5,8 @@ the tables and files the conversion uses, and the sessions of the dataset.
 
 ## The experiment
 
-Thy1-GCaMP6f mice (line GP5.11, JAX #025393) with a cranial window over the olfactory bulbs are head-fixed, awake, on
+Thy1-GCaMP6f mice (line GP5.11; the Methods give JAX stock 025393, which is line GP5.17, see
+[Data streams](data_streams.md#annotations)) with a cranial window over the olfactory bulbs are head-fixed, awake, on
 a running wheel. A custom multi-channel olfactometer 6 cm in front of the mouse injects odors into a constant stream
 of room air. A Thorlabs/Janelia 2p-RAM mesoscope, controlled with ScanImage, images GCaMP6f at 920 nm on the dorsal
 surface of both olfactory bulbs in three tiled fields of view, at 5 µm per pixel and the fastest frame rate the scan
