@@ -29,7 +29,7 @@ Random-order protocol, sub-1716 ses-1 (480 presentations of 11 odorants and mine
   trans-cinnamaldehyde
 - The HED annotations of the presentations and the HERD links of the odorants
 
-The notebook reads each session from `001170/sub-<subject>/sub-<subject>_ses-<session>_behavior+ophys.nwb` (the
+The notebook reads each session from `001170/sub-<subject>/sub-<subject>_ses-<session>_ophys.nwb` (the
 layout of `dandi download`) when it exists, and otherwise streams the asset from the draft of the dandiset.
 
 ## `tutorial.ipynb`
@@ -44,7 +44,7 @@ A shorter tour of the objects of a file, streamed from DANDI:
 - The wheel position and velocity
 
 Set `subject_id` and `session_id` in the first code cell. The notebook opens
-`sub-<subject_id>/sub-<subject_id>_ses-<session_id>_behavior+ophys.nwb` in the draft of the dandiset; the
+`sub-<subject_id>/sub-<subject_id>_ses-<session_id>_ophys.nwb` in the draft of the dandiset; the
 [Data organization](../docs/data_organization.md#sessions) page lists the sessions. It needs the DANDI client,
 remfile, plotly and Jupyter in addition to the package.
 
