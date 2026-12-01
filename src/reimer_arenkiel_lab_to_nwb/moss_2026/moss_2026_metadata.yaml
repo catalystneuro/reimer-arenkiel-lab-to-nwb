@@ -1,8 +1,8 @@
 NWBFile:
   related_publications:
     - https://doi.org/10.1016/j.isci.2026.115373
+    - https://doi.org/10.1523/JNEUROSCI.0116-24.2024
     - https://doi.org/10.1101/2023.04.24.538157
-    - https://icml-compbio.github.io/2023/papers/WCBICML2023_paper122.pdf
   keywords:
     - olfaction
     - olfactory bulb

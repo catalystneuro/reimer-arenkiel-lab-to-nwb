@@ -36,7 +36,6 @@ still converted.
   field. Full files have tens of thousands of frames.
 - `check_image_series_external_file_relative`: the output folder is on another drive than the videos, so their paths
   are absolute. Convert again to a folder on the same drive.
-- `check_doi_publications` on the link to Pirhayatifard et al. (2023): the workshop paper has no DOI.
 - `check_single_row` on a plane segmentation: a field with one ROI.
 
 ## Known issues

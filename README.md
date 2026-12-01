@@ -11,9 +11,9 @@ in three tiled fields of view. Each NWB file holds one session: the raw imaging 
 ROIs with their fluorescence traces and summary images, the odor presentations, the running wheel, and the subject and
 device metadata. The sessions come from Moss et al. (2026),
 [Conserved post-odor dynamics in the olfactory systems of mice and locusts](https://doi.org/10.1016/j.isci.2026.115373),
-iScience, and Pirhayatifard et al. (2023),
-[Dense Odor Coding in the Mouse Olfactory Bulb](https://icml-compbio.github.io/2023/papers/WCBICML2023_paper122.pdf),
-ICML Workshop on Computational Biology. The files are shared in
+iScience, and Pirhayati, Smith et al. (2024),
+[Dense and Persistent Odor Representations in the Olfactory Bulb of Awake Mice](https://doi.org/10.1523/JNEUROSCI.0116-24.2024),
+Journal of Neuroscience. The files are shared in
 [DANDI:001170](https://dandiarchive.org/dandiset/001170).
 
 ## Installation

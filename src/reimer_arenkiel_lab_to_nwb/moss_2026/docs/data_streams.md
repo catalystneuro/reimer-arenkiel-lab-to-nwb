@@ -123,7 +123,8 @@ Known differences in the source:
 
 - In the random-order sessions sub-124 ses-3, sub-125 ses-1 and sub-126 ses-1, 2-ethylphenol and anisaldehyde have a
   concentration of 0.0, which with two decimals may stand for a value below 0.005. The database lists 2-ethylphenol
-  and anisaldehyde where the Methods name 2-ethylpyrazine and isoamyl acetate.
+  and anisaldehyde, as do the Methods of Pirhayati, Smith et al. (2024), where the Methods of Moss et al. (2026)
+  name 2-ethylpyrazine and isoamyl acetate.
 - In sub-141 ses-5 the Empty channel has a concentration of 0.1.
 
 ## Annotations
