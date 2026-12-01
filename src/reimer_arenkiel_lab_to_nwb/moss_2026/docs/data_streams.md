@@ -32,6 +32,7 @@ The first group is what Moss et al. (2026) analyses or describes as part of the 
 | respiration, when the table has it | `acquisition/respiration` | `Moss2026RespirationInterface` | `odor.Respiration` |
 | subject | `general/subject` | metadata | `common_mice.Mice` and `Subjects` in `moss_2026_metadata.yaml` |
 | PID, not available | `acquisition/photoionization_detector` | `Moss2026PIDInterface` | the lab's PID recordings |
+| dF/F of the block-protocol sessions, when given | `processing/ophys/df_over_f/df_over_f_FOV<n>_channel1` | `Moss2026DfOverFInterface` | the code and data deposit of Moss et al. (2026), read by `read_figshare_dff` |
 
 The rigs also recorded streams that the paper does not use. Each is converted only when its name is passed in the
 `streams` argument of `session_to_nwb`, `write_session` or `convert_all_sessions` (see
@@ -83,6 +84,36 @@ to the average image first. The per-frame shifts of the lab's motion correction 
 The traces of `meso.Fluorescence.Trace` are written as they are stored: fluorescence extracted from each ROI, not
 converted to dF/F, filtered or normalized. The paper's analysis converts them to dF/F and median filters them. When
 the raw imaging of a field has a time for every trace sample, the traces link to its timestamps.
+
+## dF/F
+
+The figures of Moss et al. (2026) on the block protocol start from a dF/F of each glomerulus over the whole session,
+which the paper's code and data deposit on Figshare
+([doi:10.6084/m9.figshare.31435543](https://doi.org/10.6084/m9.figshare.31435543)) holds for six of the seven
+block-protocol sessions. Each is in `Figure 6/m<animal_id>_<session>_<scan_idx>_dataset/glomData2.mat`, in the struct
+`dataset` (fields `animal_id`, `session`, `scan_idx`, `times` and `df_f`, frames x glomeruli):
+
+| Session | Folder of the deposit |
+| --- | --- |
+| sub-141 ses-1 | `m141_1_1_dataset` |
+| sub-141 ses-5 | `m141_5_1_dataset` |
+| sub-141 ses-8 | `m141_8_1_dataset` |
+| sub-148 ses-2 | `m148_2_1_dataset` |
+| sub-148 ses-3 | `m149_3_1_dataset`; its `dataset` gives animal 148, session 3, scan 1 |
+| sub-149 ses-1 | `m149_1_2_dataset` |
+
+sub-134 ses-22 has none. For the random-order sessions the deposit holds the z-score of the fluorescence over the
+session, which the files already allow to compute.
+
+`read_figshare_dff` in `figshare_reader.py` reads `df_f` and checks the session key of the file (not the folder
+name), that its frame times are those of the session plus a constant (to within 10 ms), and its number of ROIs. The
+columns are the ROIs in the order of the segmentation, FOV1 then FOV2 then FOV3: in every session each column
+correlates best with the fluorescence of its own ROI, frame to frame. `Moss2026DfOverFInterface` splits the columns by
+field and writes one series per field in `processing/ophys/df_over_f`, with the timestamps of the fluorescence.
+
+The paper says the traces were converted to dF/F and median filtered, without the baseline or the filter. The
+deposited values are not a ratio to a positive baseline: they go below -1, and their 1st to 99th percentiles span
+about -1,000 to 1,200 in sub-149 ses-1 and -12,000 to 14,000 in sub-141 ses-5.
 
 ## Odor delivery
 

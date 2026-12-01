@@ -99,9 +99,19 @@ session_to_nwb(
     overwrite=True,
 )
 
+# One block-protocol session, with the dF/F of the deposit of Moss et al. (2026)
+key = next(key for key in get_session_keys() if key["animal_id"] == 141 and key["session"] == 8)
+session_to_nwb(
+    key=key,
+    output_dir_path="<output folder>",
+    figshare_dataset_folder_path="<deposit folder>/Figure 6/m141_8_1_dataset",
+)
+
 # All sessions, with every optional stream
 convert_all_sessions(output_dir_path="<output folder>", streams=list(OPTIONAL_STREAMS))
 ```
 
 `write_session` in `moss_2026_convert_session.py` writes a file from a `SessionData` and the folder of the scan,
 without the database: build the `SessionData` from another source to convert a session that is not in DataJoint.
+Its `df_over_f` argument takes the dF/F of the session, for example from `read_figshare_dff` (see
+[Data streams](data_streams.md#dff) for the folders of the deposit).

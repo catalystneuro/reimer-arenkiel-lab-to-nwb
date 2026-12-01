@@ -12,7 +12,7 @@ from pynwb import NWBFile, TimeSeries
 from pynwb.base import Images
 from pynwb.epoch import TimeIntervals
 from pynwb.image import GrayscaleImage
-from pynwb.ophys import Fluorescence, ImageSegmentation, RoiResponseSeries
+from pynwb.ophys import DfOverF, Fluorescence, ImageSegmentation, RoiResponseSeries
 
 from ..odor_trials import (
     HED_SCHEMA_VERSION,
@@ -147,6 +147,68 @@ class Moss2026SegmentationInterface(BaseDataInterface):
                 rois=plane_segmentation.create_roi_table_region(region=slice(None), description="All ROIs."),
             )
         )
+
+
+class Moss2026DfOverFInterface(BaseDataInterface):
+    """The dF/F of the ROIs of every field, as deposited with the code of Moss et al. (2026).
+
+    Added after the segmentation interfaces: the columns are split by field in the order of the plane segmentations
+    of the file, and the timestamps link to those of the fluorescence.
+    """
+
+    display_name = "Moss 2026 dF/F"
+    info = "dF/F of the glomerular ROIs over the whole session."
+
+    def __init__(self, df_over_f: np.ndarray, verbose: bool = False):
+        """
+        Parameters
+        ----------
+        df_over_f : np.ndarray
+            (frames, ROIs), the ROIs of all fields in order, FOV1 first.
+        verbose : bool, default: False
+        """
+        self.df_over_f = np.asarray(df_over_f, dtype="float32")
+        super().__init__(verbose=verbose)
+
+    def add_to_nwbfile(self, nwbfile: NWBFile, metadata: dict) -> None:
+        ophys_module = nwbfile.processing["ophys"]
+        plane_segmentations = sorted(
+            ophys_module["image_segmentation"].plane_segmentations.values(),
+            key=lambda plane_segmentation: int(plane_segmentation.name.split("_FOV")[1].split("_")[0]),
+        )
+        num_rois = [len(plane_segmentation) for plane_segmentation in plane_segmentations]
+        if sum(num_rois) != self.df_over_f.shape[1]:
+            raise ValueError(f"The dF/F has {self.df_over_f.shape[1]} ROIs, but the fields have {sum(num_rois)}.")
+
+        df_over_f_container = DfOverF(name="df_over_f")
+        ophys_module.add(df_over_f_container)
+        first_column = 0
+        for plane_segmentation, field_num_rois in zip(plane_segmentations, num_rois):
+            field_name = plane_segmentation.name.removeprefix("plane_segmentation_")
+            fluorescence_series = ophys_module["fluorescence"][f"fluorescence_{field_name}"]
+            if len(fluorescence_series.data) != len(self.df_over_f):
+                raise ValueError(
+                    f"The dF/F has {len(self.df_over_f)} frames, but the fluorescence of {field_name} has "
+                    f"{len(fluorescence_series.data)}."
+                )
+            field, channel = field_name.removeprefix("FOV").split("_channel")
+            df_over_f_container.add_roi_response_series(
+                RoiResponseSeries(
+                    name=f"df_over_f_{field_name}",
+                    description=(
+                        f"dF/F of the ROIs of FOV{field}, channel {channel}, over the whole session, from the code and "
+                        "data deposit of Moss et al. (2026) (https://doi.org/10.6084/m9.figshare.31435543), where it is "
+                        "the start of the analysis of the block-protocol sessions. It was computed from the "
+                        "fluorescence; the baseline and the filter used are not given in the source. The values are "
+                        "not bounded below by -1."
+                    ),
+                    data=self.df_over_f[:, first_column : first_column + field_num_rois],
+                    unit="n.a.",
+                    timestamps=fluorescence_series,
+                    rois=plane_segmentation.create_roi_table_region(region=slice(None), description="All ROIs."),
+                )
+            )
+            first_column += field_num_rois
 
 
 class Moss2026OdorTrialsInterface(BaseDataInterface):

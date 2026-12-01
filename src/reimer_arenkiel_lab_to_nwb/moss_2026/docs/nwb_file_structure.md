@@ -10,6 +10,7 @@ odor clock, from the session start time (in America/Chicago), which is the wall-
 | `acquisition/respiration` | respiration trace of the lab's pipeline, when the session has one |
 | `processing/ophys/image_segmentation/plane_segmentation_FOV<n>_channel1` | the ROIs of field n, as pixel masks |
 | `processing/ophys/fluorescence/fluorescence_FOV<n>_channel1` | fluorescence of the ROIs of field n, (frames, ROIs) |
+| `processing/ophys/df_over_f/df_over_f_FOV<n>_channel1` | dF/F of the ROIs of field n from the deposit of Moss et al. (2026), in six block-protocol sessions |
 | `processing/ophys/average_images`, `correlation_images` | the average and correlation image of each field, (columns, rows) |
 | `processing/behavior/treadmill_velocity` | wheel velocity, on the times of the position |
 | `trials` | one row per odor presentation |
@@ -48,7 +49,9 @@ the raw frames can move against the ROIs by a pixel or two (see
 [Data streams](data_streams.md#segmentation-and-fluorescence)).
 
 The fluorescence traces are those of the lab's pipeline, not dF/F. Their timestamps link to those of the raw imaging
-of their field when both have the same number of samples.
+of their field when both have the same number of samples. In the block-protocol sessions whose dF/F is in the code and
+data deposit of Moss et al. (2026), `df_over_f` holds it, with the timestamps of the fluorescence (see
+[Data streams](data_streams.md#dff)).
 
 ## Trials
 
