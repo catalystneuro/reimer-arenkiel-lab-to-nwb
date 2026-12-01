@@ -1,3 +1,0 @@
-roiextractors
-scanimage-tiff-reader
-datajoint

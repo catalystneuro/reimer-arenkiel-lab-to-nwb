@@ -1,0 +1,145 @@
+NWBFile:
+  related_publications:
+    - https://doi.org/10.1016/j.isci.2026.115373
+    - https://doi.org/10.1523/JNEUROSCI.0116-24.2024
+    - https://doi.org/10.1101/2023.04.24.538157
+  keywords:
+    - olfaction
+    - olfactory bulb
+    - glomeruli
+    - odor-evoked activity
+    - two-photon calcium imaging
+    - mesoscope
+  experiment_description:
+    Awake mice, head fixed on a running wheel, were presented with odors from a multi-channel olfactometer while
+    glomeruli on the dorsal surface of both olfactory bulbs were imaged with a two-photon mesoscope in three tiled
+    fields of view. Two odor protocols were used. In the block protocol, four odors were presented for 5 s in blocks
+    of 10, in some sessions followed by sequential odor pairs; these sessions are analysed in Moss et al. (2026),
+    iScience, https://doi.org/10.1016/j.isci.2026.115373. In the random-order protocol, 11 odorants and mineral oil
+    were presented for 1 s in pseudorandom order; its Methods are in Pirhayati, Smith et al. (2024), J Neurosci,
+    https://doi.org/10.1523/JNEUROSCI.0116-24.2024. The session description says which protocol each session
+    follows and where it is analysed.
+  institution: Baylor College of Medicine
+  lab: Reimer-Arenkiel
+  # The people who collected the data: investigation in Moss et al. (2026), performed research in Pirhayati, Smith et
+  # al. (2024).
+  experimenter:
+    - Moss, Elizabeth H.
+    - Kroeger, Ryan
+
+DeviceModels:
+  mesoscope_model:
+    name: 2p-RAM mesoscope
+    manufacturer: Thorlabs
+    description: Janelia two-photon random access mesoscope (2p-RAM), controlled with ScanImage.
+Devices:
+  mesoscope:
+    name: two_photon_microscope
+    description: Janelia 2p-RAM mesoscope (Thorlabs), controlled with ScanImage.
+    device_model_metadata_key: mesoscope_model
+
+Ophys:
+  ImagingPlanes:
+    fov1: &imaging_plane
+      name: imaging_plane_FOV1
+      description: First field of view of the ScanImage acquisition (top of the page), on the glomerular layer of the dorsal surface of both olfactory bulbs.
+      device_metadata_key: mesoscope
+      excitation_lambda: 920.0
+      indicator: GCaMP6f
+      location: Main olfactory bulb
+      optical_channel:
+        - name: green
+          description: Green emitted light collected through a 525/50 filter and a gallium arsenide phosphide photomultiplier tube (Hamamatsu).
+          emission_lambda: 525.0
+    fov2:
+      <<: *imaging_plane
+      name: imaging_plane_FOV2
+      description: Second field of view of the ScanImage acquisition (middle of the page), on the glomerular layer of the dorsal surface of both olfactory bulbs.
+    fov3:
+      <<: *imaging_plane
+      name: imaging_plane_FOV3
+      description: Third field of view of the ScanImage acquisition (bottom of the page), on the glomerular layer of the dorsal surface of both olfactory bulbs.
+  MicroscopySeries:
+    fov1: &photon_series
+      name: two_photon_series_FOV1_channel1
+      description:
+        Raw imaging of the first field of view. The fields were tiled to cover the dorsal surface of both olfactory
+        bulbs and imaged continuously, during odor presentations, intertrial and inter-block intervals, at the
+        fastest frame rate the imaging parameters allowed. The frames are not motion corrected, so over the session
+        they can move by a pixel or two against the ROIs and summary images.
+      imaging_plane_metadata_key: fov1
+      unit: n.a.
+    fov2:
+      <<: *photon_series
+      name: two_photon_series_FOV2_channel1
+      description:
+        Raw imaging of the second field of view. The fields were tiled to cover the dorsal surface of both olfactory
+        bulbs and imaged continuously, during odor presentations, intertrial and inter-block intervals, at the
+        fastest frame rate the imaging parameters allowed. The frames are not motion corrected, so over the session
+        they can move by a pixel or two against the ROIs and summary images.
+      imaging_plane_metadata_key: fov2
+    fov3:
+      <<: *photon_series
+      name: two_photon_series_FOV3_channel1
+      description:
+        Raw imaging of the third field of view. The fields were tiled to cover the dorsal surface of both olfactory
+        bulbs and imaged continuously, during odor presentations, intertrial and inter-block intervals, at the
+        fastest frame rate the imaging parameters allowed. The frames are not motion corrected, so over the session
+        they can move by a pixel or two against the ROIs and summary images.
+      imaging_plane_metadata_key: fov3
+
+# Fields of the subject that the DataJoint database does not hold, by animal_id.
+# The genotype and description come from the Methods and Key Resources Table of Moss et al. (2026). Every mouse of the
+# dataset is of that line, those of the random-order sessions included (confirmed 2026-11-30).
+Subjects:
+  "124": &moss_2026_mouse
+    genotype: Thy1-GCaMP6f (line GP5.11)
+    description:
+      Thy1-GCaMP6f (line GP5.11) mouse with a chronic cranial window over the olfactory bulbs, imaged head-fixed and
+      awake on a running wheel.
+  "125": *moss_2026_mouse
+  "126": *moss_2026_mouse
+  "134": *moss_2026_mouse
+  "141": *moss_2026_mouse
+  "148": *moss_2026_mouse
+  "149": *moss_2026_mouse
+  "1716": *moss_2026_mouse
+
+# One entry per session, by "<animal_id>_<session>". A session of odor.MesoMatch needs an entry to be converted.
+# protocol: block or random order (see SessionDescriptions).
+# analysis: where the session is analysed, appended to the session description. Only what the papers and their code
+#   and data deposit (doi:10.6084/m9.figshare.31435543) show: the block sessions match the datasets of Table 1 of Moss
+#   et al. (2026) by number of ROIs, and the deposit's arrays of every session listed here have the frames and
+#   presentation times of the session. The Figure 6I sessions are those that Script_Fig6.m of the deposit loads.
+#   Pirhayati, Smith et al. (2024) does not name its five sessions, so no session is attributed to it.
+Sessions:
+  "124_3": {protocol: random}
+  "125_1": {protocol: random, analysis: "Analysed in Figure 6I of Moss et al. (2026)."}
+  "126_1": {protocol: random, analysis: "Analysed in Figure 6I of Moss et al. (2026), dataset m7 s1 of its Table 1 (323 ROIs)."}
+  "134_6": {protocol: random, analysis: "Analysed in Figure 6I of Moss et al. (2026), dataset m8 s1 of its Table 1 (306 ROIs)."}
+  "134_22": {protocol: block, analysis: "Analysed in Moss et al. (2026) as dataset m1 s1 of its Table 1 (73 ROIs)."}
+  "141_1": {protocol: block, analysis: "Analysed in Moss et al. (2026) as dataset m2 s1 of its Table 1 (210 ROIs)."}
+  "141_5": {protocol: block, analysis: "Analysed in Moss et al. (2026) as dataset m2 s2 of its Table 1 (153 ROIs)."}
+  "141_8": {protocol: block, analysis: "Analysed in Moss et al. (2026) as dataset m2 s3 of its Table 1 (198 ROIs)."}
+  "148_2": {protocol: block, analysis: "Analysed in Moss et al. (2026) as dataset m3 s1 of its Table 1 (286 ROIs)."}
+  "148_3": {protocol: block, analysis: "Analysed in Moss et al. (2026) as dataset m4 s2 of its Table 1 (318 ROIs); the paper's code and data deposit gives it as mouse 148, session 3."}
+  "149_1": {protocol: block, analysis: "Analysed in Moss et al. (2026) as dataset m4 s1 of its Table 1 (219 ROIs)."}
+  "1716_1": {protocol: random, analysis: "Analysed in Figure 6I of Moss et al. (2026)."}
+
+SessionDescriptions:
+  block:
+    Odor responses of olfactory bulb glomeruli recorded with the block protocol of Moss et al. (2026). Methyl
+    salicylate, allyl sulfide, acetophenone and eugenol, diluted to 10% by volume in mineral oil and to about 1% of
+    that in the air stream, were presented for 5 s, each odor 10 times in a block with a 55 s intertrial interval,
+    and in some sessions as sequential pairs of 5 s of one odor, a 1 s gap and 5 s of another. The trials table
+    gives the presentations of this session.
+  random:
+    Odor responses of olfactory bulb glomeruli recorded with the random-order protocol described in the Methods of
+    Pirhayati, Smith et al. (2024), J Neurosci. Eleven odorants, diluted to 10% by volume in mineral oil and to 1% of
+    that in the air stream (about 0.1% at the mouse), and mineral oil alone were presented one at a time for 1 s
+    followed by 19 s of clean air, in pseudorandom order with no block structure. A single plane 50 to 150 µm below
+    the surface of the bulb was imaged through a 16x water immersion objective. The fluorescence traces come from
+    frames that were raster corrected and motion corrected by two-iteration phase correlation to the average of the
+    scan; the imaging in this file is raw. Glomerular ROIs were drawn by hand on the average image of all frames. The
+    trials table gives the odorants, the concentration values of the source and the timing of the presentations of
+    this session.

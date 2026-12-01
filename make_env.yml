@@ -1,9 +1,8 @@
 name: reimer_arenkiel_lab_to_nwb_env
 channels:
 - conda-forge
-- defaults
 dependencies:
-- python>=3.9
+- python=3.12
 - pip
 - pip:
-  - -e .  # This calls the setup and therefore requirements minimal
+  - -e .  # installs the package and the pinned dependencies of pyproject.toml
