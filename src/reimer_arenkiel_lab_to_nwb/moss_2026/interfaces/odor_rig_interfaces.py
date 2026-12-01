@@ -75,35 +75,47 @@ class Moss2026PIDInterface(BaseDataInterface):
     """Photoionization detector (PID) recordings of the odor concentration next to the mouse's nostril.
 
     Moss et al. (2026) verified the timing of odor onset and offset with a 200B miniPID (Aurora Scientific) placed
-    next to the nostril (Figure S2). The recordings are not part of the data shared with us, and the format of the
-    lab's files is not known, so the interface takes the signal as arrays. Reading the lab's files belongs in a
-    function that returns these arrays, once the files are available.
+    next to the nostril (Figure S2). The interface takes the signal as arrays, so that any reader can feed it: the
+    deposit of the paper holds it for the sessions of mouse 141 (``figshare_reader.read_figshare_pid``).
     """
 
     display_name = "Photoionization detector"
     info = "PID signal of odor concentration next to the nostril."
 
-    def __init__(self, data: np.ndarray, timestamps: np.ndarray, verbose: bool = False):
+    def __init__(
+        self,
+        data: np.ndarray,
+        timestamps: np.ndarray,
+        unit: str = "volts",
+        description: str = "Odor concentration measured by a photoionization detector next to the mouse's nostril.",
+        verbose: bool = False,
+    ):
         """
         Parameters
         ----------
         data : np.ndarray
-            The PID signal, in volts.
+            The PID signal.
         timestamps : np.ndarray
             The time of each sample on the odor clock, in seconds.
+        unit : str, default: "volts"
+            The unit of the signal, "n.a." when the source does not give it.
+        description : str, optional
+            The description of the series.
         verbose : bool, default: False
         """
         if len(data) != len(timestamps):
             raise ValueError(f"The PID signal has {len(data)} samples but {len(timestamps)} timestamps.")
         self._data = np.asarray(data)
         self._timestamps = np.asarray(timestamps, dtype="float64")
+        self._unit = unit
+        self._description = description
         super().__init__(verbose=verbose)
 
     def get_metadata(self) -> DeepDict:
         metadata = super().get_metadata()
         metadata["Behavior"]["PID"] = dict(
             name="photoionization_detector",
-            description="Odor concentration measured by a photoionization detector next to the mouse's nostril.",
+            description=self._description,
             device_name="pid",
             device_description="200B miniPID (Aurora Scientific), placed next to the mouse's nostril.",
         )
@@ -120,6 +132,6 @@ class Moss2026PIDInterface(BaseDataInterface):
                 description=pid_metadata["description"],
                 data=self._data[:num_samples],
                 timestamps=self._timestamps[:num_samples],
-                unit="volts",
+                unit=self._unit,
             )
         )

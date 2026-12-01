@@ -31,7 +31,7 @@ The first group is what Moss et al. (2026) analyses or describes as part of the 
 | wheel velocity | `processing/behavior/treadmill_velocity` | `Moss2026TreadmillInterface` | `treadmill.Treadmill` |
 | respiration, when the table has it | `acquisition/respiration` | `Moss2026RespirationInterface` | `odor.Respiration` |
 | subject | `general/subject` | metadata | `common_mice.Mice` and `Subjects` in `moss_2026_metadata.yaml` |
-| PID, not available | `acquisition/photoionization_detector` | `Moss2026PIDInterface` | the lab's PID recordings |
+| PID, the sessions of mouse 141 | `acquisition/photoionization_detector` | `Moss2026PIDInterface` | the code and data deposit of Moss et al. (2026), read by `read_figshare_pid` |
 | dF/F of the block-protocol sessions, when given | `processing/ophys/df_over_f/df_over_f_FOV<n>_channel1` | `Moss2026DfOverFInterface` | the code and data deposit of Moss et al. (2026), read by `read_figshare_dff` |
 
 The rigs also recorded streams that the paper does not use. Each is converted only when its name is passed in the
@@ -190,9 +190,15 @@ definition, which is where the lab records it.
 ## PID
 
 The paper verified the timing of odor onset and offset with a photoionization detector (200B miniPID, Aurora
-Scientific) next to the mouse's nostril (Figure S2). The recordings are not in the data shared for this conversion.
-`Moss2026PIDInterface` takes the signal and its times as arrays and adds the detector as a device, so that a function
-reading the lab's files can feed it once they are available.
+Scientific) next to the mouse's nostril (Figure S2). The raw recordings are not in the data shared for this
+conversion, but the deposit of the paper holds the signal of the three sessions of mouse 141 (sub-141 ses-1, 5 and 8)
+in `dataset.PID` of the same `glomData2.mat` as the dF/F (see [dF/F](#dff)): one row per sample, its time and its
+value, at about 50 Hz. The times are on the clock of the deposit, so `read_figshare_pid` subtracts the session's
+clock shift. The signal rises at each odor onset and falls at the offset, within the 0.5 s bins of that check. The
+unit is not given; the values lie between about 0.8 and 1.0, so the series is written with unit "n.a.".
+
+`Moss2026PIDInterface` takes the signal, its times, its unit and its description as arrays and strings and adds the
+detector as a device, so that a function reading the original PID files can feed it once they are available.
 
 ## Clocks and alignment
 

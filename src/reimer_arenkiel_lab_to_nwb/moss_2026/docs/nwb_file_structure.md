@@ -8,6 +8,7 @@ odor clock, from the session start time (in America/Chicago), which is the wall-
 | `acquisition/two_photon_series_FOV<n>_channel1` | raw imaging of field n, (frames, columns, rows), with the frame times |
 | `acquisition/treadmill_position` | wheel position, encoder counts |
 | `acquisition/respiration` | respiration trace of the lab's pipeline, when the session has one |
+| `acquisition/photoionization_detector` | PID signal next to the nostril, in the sessions of mouse 141 |
 | `processing/ophys/image_segmentation/plane_segmentation_FOV<n>_channel1` | the ROIs of field n, as pixel masks |
 | `processing/ophys/fluorescence/fluorescence_FOV<n>_channel1` | fluorescence of the ROIs of field n, (frames, ROIs) |
 | `processing/ophys/df_over_f/df_over_f_FOV<n>_channel1` | dF/F of the ROIs of field n from the deposit of Moss et al. (2026), in six block-protocol sessions |

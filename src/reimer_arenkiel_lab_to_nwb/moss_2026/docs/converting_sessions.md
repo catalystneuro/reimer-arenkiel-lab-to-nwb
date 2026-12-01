@@ -99,7 +99,7 @@ session_to_nwb(
     overwrite=True,
 )
 
-# One block-protocol session, with the dF/F of the deposit of Moss et al. (2026)
+# One block-protocol session, with the dF/F (and the PID, for mouse 141) of the deposit of Moss et al. (2026)
 key = next(key for key in get_session_keys() if key["animal_id"] == 141 and key["session"] == 8)
 session_to_nwb(
     key=key,

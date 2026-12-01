@@ -15,12 +15,13 @@ from neuroconv.utils import dict_deep_update, load_dict_from_file
 from pynwb import NWBFile
 
 from reimer_arenkiel_lab_to_nwb.moss_2026.external_resources import add_external_resources
-from reimer_arenkiel_lab_to_nwb.moss_2026.figshare_reader import read_figshare_dff
+from reimer_arenkiel_lab_to_nwb.moss_2026.figshare_reader import PID_DESCRIPTION, read_figshare_dff, read_figshare_pid
 from reimer_arenkiel_lab_to_nwb.moss_2026.interfaces import (
     Moss2026BehaviorCameraInterface,
     Moss2026DfOverFInterface,
     Moss2026MesoscopeImagingInterface,
     Moss2026OdorTrialsInterface,
+    Moss2026PIDInterface,
     Moss2026PupilTrackingInterface,
     Moss2026RespirationInterface,
     Moss2026SegmentationInterface,
@@ -68,6 +69,7 @@ def write_session(
     output_dir_path: str | Path,
     streams: list[str] = (),
     df_over_f: np.ndarray | None = None,
+    pid_interface: Moss2026PIDInterface | None = None,
     stub_test: bool = False,
     overwrite: bool = False,
     verbose: bool = False,
@@ -89,6 +91,8 @@ def write_session(
     df_over_f : np.ndarray, optional
         The dF/F of the session, (frames, ROIs), the ROIs of all fields in order, for example from
         ``figshare_reader.read_figshare_dff``. Written next to the fluorescence when given.
+    pid_interface : Moss2026PIDInterface, optional
+        The PID signal of the session, written to acquisition when given.
     stub_test : bool, default: False
         Write the first frames of the raw imaging and the first samples of the other series, in a ``nwb_stub``
         subfolder.
@@ -145,6 +149,8 @@ def write_session(
         )
     if df_over_f is not None:
         data_interfaces["DfOverF"] = Moss2026DfOverFInterface(df_over_f, verbose=verbose)
+    if pid_interface is not None:
+        data_interfaces["PID"] = pid_interface
     data_interfaces["OdorTrials"] = Moss2026OdorTrialsInterface(
         session_data.valve_openings, protocol=session_info["protocol"], verbose=verbose
     )
@@ -238,8 +244,8 @@ def session_to_nwb(
         for the scan (``datajoint_reader.get_scan_folder``).
     figshare_dataset_folder_path : str or Path, optional
         The folder of the session in the code and data deposit of Moss et al. (2026), for example
-        ``Figure 6/m141_8_1_dataset``, to write its dF/F (see ``figshare_reader.read_figshare_dff``). The deposit has
-        it for the block-protocol sessions only.
+        ``Figure 6/m141_8_1_dataset``, to write its dF/F and, where the deposit has it (mouse 141), its PID signal
+        (see ``figshare_reader``). The deposit has these for the block-protocol sessions only.
     streams, stub_test, overwrite, verbose
         See ``write_session``.
     """
@@ -248,22 +254,27 @@ def session_to_nwb(
     session_data = read_session(key)
     if scan_folder_path is None:
         scan_folder_path = get_scan_folder(key)
-    df_over_f = None
+    df_over_f, pid_interface = None, None
     if figshare_dataset_folder_path is not None:
+        key = dict(animal_id=session_data.animal_id, session=session_data.session, scan_idx=session_data.scan_idx)
         df_over_f = read_figshare_dff(
             dataset_folder_path=figshare_dataset_folder_path,
-            animal_id=session_data.animal_id,
-            session=session_data.session,
-            scan_idx=session_data.scan_idx,
+            **key,
             frame_times=session_data.frame_times,
             num_rois=sum(len(field_data.pixel_masks) for field_data in session_data.fields),
         )
+        pid = read_figshare_pid(figshare_dataset_folder_path, **key, frame_times=session_data.frame_times)
+        if pid is not None:
+            pid_interface = Moss2026PIDInterface(
+                data=pid[0], timestamps=pid[1], unit="n.a.", description=PID_DESCRIPTION, verbose=verbose
+            )
     return write_session(
         session_data=session_data,
         scan_folder_path=scan_folder_path,
         output_dir_path=output_dir_path,
         streams=streams,
         df_over_f=df_over_f,
+        pid_interface=pid_interface,
         stub_test=stub_test,
         overwrite=overwrite,
         verbose=verbose,
