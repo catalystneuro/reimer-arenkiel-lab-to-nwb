@@ -1,28 +1,37 @@
 # Moss 2026 example notebooks
 
-Two notebooks show how to read the NWB files of [DANDI:001170](https://dandiarchive.org/dandiset/001170): mesoscale
-two-photon imaging of olfactory bulb glomeruli in awake mice presented with odors (Reimer and Arenkiel labs, Baylor
-College of Medicine). Each file is one session.
+These notebooks show how to read the NWB files of [DANDI:001170](https://dandiarchive.org/dandiset/001170):
+mesoscale two-photon imaging of olfactory bulb glomeruli in awake mice presented with odors (Reimer and Arenkiel
+labs, Baylor College of Medicine). Each file is one session.
 
 ## `001170_demo.ipynb`
 
-A walk through one session, sub-134 ses-6 (random-order protocol), with simple versions of the mouse panels of
-Moss et al. (2026):
+A walk through the dandiset with simple versions of the panels of its two papers, Moss et al. (2026),
+[doi:10.1016/j.isci.2026.115373](https://doi.org/10.1016/j.isci.2026.115373), and Pirhayati, Smith et al. (2024),
+[doi:10.1523/JNEUROSCI.0116-24.2024](https://doi.org/10.1523/JNEUROSCI.0116-24.2024). It opens with the two
+protocols of the dandiset, which sessions each paper analyses, and the functions that read a session (a local copy
+of the file, or streaming from DANDI with `remfile`). Then one part per protocol, each on one session.
 
-- Opening a local copy of the file, or streaming it from DANDI with `remfile`
+Random-order protocol, sub-1716 ses-1 (480 presentations of 11 odorants and mineral oil, 403 ROIs):
+
 - A map of every data object in the file, and the session and subject metadata
-- The three fields of view at their position, with the ROIs (Figure 1D), and raw frames against the summary images
-- The odor presentations (`trials`) and the valve openings (`intervals/odor_valve_openings`)
-- The wheel position in encoder counts and its velocity
-- dF/F computed from the raw fluorescence, traces of responsive glomeruli (Figure 1E), trial-averaged responses
-  per odorant, the tuning of the 306 ROIs and a response map
-- ON and OFF responses: heatmap, time-bin by time-bin correlation and population trajectory (Figure 2F to 2H)
-- Decoding the odor over time with k-nearest neighbours (Figure 6)
-- The HED annotations of the presentations and the HERD links of the odorants, species and location
+- The average images of the three fields with the glomerular ROIs (2024, Figure 1B)
+- The odor presentations (`trials`) and the valve openings, and the wheel
+- An activity raster of all ROIs, dF/F traces of glomeruli responding to trans-cinnamaldehyde, and the correlation
+  of ROI pairs against their distance (2024, Figure 1C to 1E)
+- Lifetime and population sparseness (2024, Figure 1F and 1G)
+- Decoding the odor from single presentations with one-versus-rest logistic regression, and its confusion matrix
+  (2024, Figure 2)
+- Adding and removing glomeruli ranked by response magnitude or at random (2024, Figure 3)
+- Random forest Gini importance of the glomeruli (2024, Figure 5)
+- Decoding along the presentation and after the odor offset (2024, Figure 6)
+- k-nearest-neighbour decoding through the interval between presentations (2026, Figure 6G to 6I)
+- The HED annotations of the presentations and the HERD links of the odorants
 
-The notebook reads `001170/sub-134/sub-134_ses-6_behavior+ophys.nwb` (the layout of `dandi download`) when it
-exists, and otherwise streams the asset from the draft of the dandiset. It needs `remfile` and `requests` for
-streaming, and Jupyter, in addition to the package.
+The 2024 paper analysed traces deconvolved with CaImAn; the notebook uses dF/F and z-scores computed from the raw
+fluorescence of the file, and says where it departs from the papers' methods. It reads each session from
+`001170/sub-<subject>/sub-<subject>_ses-<session>_behavior+ophys.nwb` (the layout of `dandi download`) when it
+exists, and otherwise streams the asset from the draft of the dandiset.
 
 ## `tutorial.ipynb`
 
@@ -44,7 +53,7 @@ remfile, plotly and Jupyter in addition to the package.
 
 ```bash
 conda activate reimer_arenkiel_lab_to_nwb_env
-pip install dandi remfile plotly jupyter
+pip install dandi remfile plotly jupyter scikit-learn
 ```
 
 ## Running a notebook
