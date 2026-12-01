@@ -14,7 +14,7 @@ so that it can be corrected without changing code. After editing it, convert the
 | `Ophys: ImagingPlanes` | one imaging plane per field (`fov1` to `fov3`): description, excitation wavelength, indicator, location, optical channel |
 | `Ophys: MicroscopySeries` | the name, description and unit of the raw imaging series of each field |
 | `Subjects` | fields of the subject that the database does not hold, by `animal_id` |
-| `Sessions` | one entry per session, by `<animal_id>_<session>`: its protocol and the dataset of the paper it matches |
+| `Sessions` | one entry per session, by `<animal_id>_<session>`: its protocol and where it is analysed |
 | `SessionDescriptions` | the session description of each protocol |
 
 - The three imaging planes share their values through a YAML anchor (`&imaging_plane`); each overrides its name and
@@ -31,7 +31,7 @@ For each session, `write_session` merges, in this order:
 2. The sections `NWBFile`, `Devices`, `DeviceModels` and `Ophys` of the metadata file. Its lists replace those of the
    interfaces.
 3. Values set by the code: the session start time on the odor clock, the session ID, the session description of the
-   session's protocol (with its paper dataset), and the subject: ID, sex and date of
+   session's protocol (followed by where the session is analysed), and the subject: ID, sex and date of
    birth from `common_mice.Mice`, the species, and the fields of `Subjects`.
 
 The names and descriptions of the optional streams are set in their interfaces (`interfaces/`), and those of the
@@ -47,9 +47,9 @@ Sessions:
   "150_2": {protocol: block}
 ```
 
-`protocol` is `block` or `random`, a key of `SessionDescriptions`. When the session is a dataset of Table 1 of Moss
-et al. (2026), add `paper_dataset` (for example `m5 s1`) and `num_rois`, the number of ROIs it was matched by; the
-session description then names it.
+`protocol` is `block` or `random`, a key of `SessionDescriptions`. When a paper analyses the session, add `analysis`,
+a sentence that says where (for example "Analysed in Figure 6I of Moss et al. (2026)."); it is appended to the
+session description.
 
 ## Adding an odorant
 

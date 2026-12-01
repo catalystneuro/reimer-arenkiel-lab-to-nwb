@@ -35,13 +35,10 @@ TIME_ZONE = ZoneInfo("America/Chicago")
 
 
 def get_session_description(session_info: dict, session_descriptions: dict) -> str:
-    """The description of the session's protocol, with the dataset of the paper it matches, if any."""
+    """The description of the session's protocol, followed by where the session is analysed, if it is."""
     description = session_descriptions[session_info["protocol"]]
-    if "paper_dataset" in session_info:
-        description += (
-            f" This session matches dataset {session_info['paper_dataset']} in Table 1 of Moss et al. (2026) by its "
-            f"number of ROIs ({session_info['num_rois']})."
-        )
+    if "analysis" in session_info:
+        description += " " + session_info["analysis"]
     return description
 
 
