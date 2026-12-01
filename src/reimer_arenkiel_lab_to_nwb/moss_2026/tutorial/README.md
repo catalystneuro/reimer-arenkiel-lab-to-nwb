@@ -6,32 +6,31 @@ labs, Baylor College of Medicine). Each file is one session.
 
 ## `001170_demo.ipynb`
 
-A walk through the dandiset with simple versions of the panels of its two papers, Moss et al. (2026),
+How to read the files and plot their main data streams. It opens with the two protocols of the dandiset, which
+sessions each of its two papers analyses (Moss et al. (2026),
 [doi:10.1016/j.isci.2026.115373](https://doi.org/10.1016/j.isci.2026.115373), and Pirhayati, Smith et al. (2024),
-[doi:10.1523/JNEUROSCI.0116-24.2024](https://doi.org/10.1523/JNEUROSCI.0116-24.2024). It opens with the two
-protocols of the dandiset, which sessions each paper analyses, and the functions that read a session (a local copy
-of the file, or streaming from DANDI with `remfile`). Then one part per protocol, each on one session.
+[doi:10.1523/JNEUROSCI.0116-24.2024](https://doi.org/10.1523/JNEUROSCI.0116-24.2024)), and the functions that read a
+session (a local copy of the file, or streaming from DANDI with `remfile`). Then one session per protocol.
+
+Block protocol, sub-141 ses-8 (four odors in blocks of 10 presentations, then three blocks of sequential pairs, 198
+ROIs):
+
+- A map of every data object in the file, and the session and subject metadata
+- The average images of the three fields with the glomerular ROIs
+- The odor presentations, grouped into blocks and pairs
+- The raw fluorescence and the dF/F of one glomerulus around three presentations
+- The mean response of every glomerulus to each odor, as a heatmap and as traces
+- The wheel position and velocity
 
 Random-order protocol, sub-1716 ses-1 (480 presentations of 11 odorants and mineral oil, 403 ROIs):
 
-- A map of every data object in the file, and the session and subject metadata
-- The average images of the three fields with the glomerular ROIs (2024, Figure 1B)
-- The odor presentations (`trials`) and the valve openings, and the wheel
-- An activity raster of all ROIs, dF/F traces of glomeruli responding to trans-cinnamaldehyde, and the correlation
-  of ROI pairs against their distance (2024, Figure 1C to 1E)
-- Lifetime and population sparseness (2024, Figure 1F and 1G)
-- Decoding the odor from single presentations with one-versus-rest logistic regression, and its confusion matrix
-  (2024, Figure 2)
-- Adding and removing glomeruli ranked by response magnitude or at random (2024, Figure 3)
-- Random forest Gini importance of the glomeruli (2024, Figure 5)
-- Decoding along the presentation and after the odor offset (2024, Figure 6)
-- k-nearest-neighbour decoding through the interval between presentations (2026, Figure 6G to 6I)
+- The odor presentations
+- The mean dF/F of every glomerulus to each stimulus, and the dF/F of the glomeruli that respond most to
+  trans-cinnamaldehyde
 - The HED annotations of the presentations and the HERD links of the odorants
 
-The 2024 paper analysed traces deconvolved with CaImAn; the notebook uses dF/F and z-scores computed from the raw
-fluorescence of the file, and says where it departs from the papers' methods. It reads each session from
-`001170/sub-<subject>/sub-<subject>_ses-<session>_behavior+ophys.nwb` (the layout of `dandi download`) when it
-exists, and otherwise streams the asset from the draft of the dandiset.
+The notebook reads each session from `001170/sub-<subject>/sub-<subject>_ses-<session>_behavior+ophys.nwb` (the
+layout of `dandi download`) when it exists, and otherwise streams the asset from the draft of the dandiset.
 
 ## `tutorial.ipynb`
 
@@ -53,7 +52,7 @@ remfile, plotly and Jupyter in addition to the package.
 
 ```bash
 conda activate reimer_arenkiel_lab_to_nwb_env
-pip install dandi remfile plotly jupyter scikit-learn
+pip install dandi remfile plotly jupyter
 ```
 
 ## Running a notebook
