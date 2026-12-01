@@ -27,8 +27,8 @@ from ..session_data import FieldData, RespirationData, TreadmillData
 VALVE_COLUMN_DESCRIPTIONS = dict(
     channel="The olfactometer channel that delivered the odorant.",
     odorant=(
-        "The odorant of the channel, in lower case, with '2-methypyrazine' corrected to '2-methylpyrazine'. 'empty' "
-        "is the channel without odorant; in the block protocol it is channel 1, which carries the air stream whenever "
+        "The odorant of the channel, in lower case. 'empty' is the channel without odorant; in the block protocol it "
+        "is channel 1, which carries the air stream whenever "
         "no odor channel is open. 'mineral oil' is the solvent of the odorants, recorded as 'Empty', which the "
         f"random-order protocol presents like them as the control. '{UNLISTED_ODORANT}' marks another channel that has "
         "no odorant configured for the recording."
