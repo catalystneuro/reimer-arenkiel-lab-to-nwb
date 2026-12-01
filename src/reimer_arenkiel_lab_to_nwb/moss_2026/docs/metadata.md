@@ -69,7 +69,8 @@ ODORANT_PUBCHEM_CIDS = {
 ## Adding a subject
 
 Every mouse of the dataset has the genotype of the Key Resources Table and the Methods of Moss et al. (2026)
-(Thy1-GCaMP6f, line GP5.11), the mice of the random-order sessions included. To add one:
+(Thy1-GCaMP6f, line GP5.11), the mice of the random-order sessions included, and the same description, taken from the
+Methods. To add one:
 
 ```yaml
 Subjects:

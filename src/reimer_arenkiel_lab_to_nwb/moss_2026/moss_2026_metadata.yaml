@@ -86,11 +86,14 @@ Ophys:
       imaging_plane_metadata_key: fov3
 
 # Fields of the subject that the DataJoint database does not hold, by animal_id.
-# The genotype comes from the Methods and Key Resources Table of Moss et al. (2026). Every mouse of the dataset is of
-# that line, those of the random-order sessions included (confirmed 2026-11-30).
+# The genotype and description come from the Methods and Key Resources Table of Moss et al. (2026). Every mouse of the
+# dataset is of that line, those of the random-order sessions included (confirmed 2026-11-30).
 Subjects:
   "124": &moss_2026_mouse
     genotype: Thy1-GCaMP6f (line GP5.11)
+    description:
+      Thy1-GCaMP6f (line GP5.11) mouse with a chronic cranial window over the olfactory bulbs, imaged head-fixed and
+      awake on a running wheel.
   "125": *moss_2026_mouse
   "126": *moss_2026_mouse
   "134": *moss_2026_mouse
