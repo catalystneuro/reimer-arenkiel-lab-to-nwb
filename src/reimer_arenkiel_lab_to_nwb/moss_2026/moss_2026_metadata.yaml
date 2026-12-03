@@ -122,7 +122,7 @@ Sessions:
   "141_5": {protocol: block, analysis: "Analysed in Moss et al. (2026) as dataset m2 s2 of its Table 1 (153 ROIs)."}
   "141_8": {protocol: block, analysis: "Analysed in Moss et al. (2026) as dataset m2 s3 of its Table 1 (198 ROIs)."}
   "148_2": {protocol: block, analysis: "Analysed in Moss et al. (2026) as dataset m3 s1 of its Table 1 (286 ROIs)."}
-  "148_3": {protocol: block, analysis: "Analysed in Moss et al. (2026) as dataset m4 s2 of its Table 1 (318 ROIs); the paper's code and data deposit gives it as mouse 148, session 3."}
+  "148_3": {protocol: block, analysis: "Analysed in Moss et al. (2026) as dataset m4 s2 of its Table 1 (318 ROIs); the paper's code and data deposit gives it as mouse 148, session 3. The odor rig recording of the session is named m149_2."}
   "149_1": {protocol: block, analysis: "Analysed in Moss et al. (2026) as dataset m4 s1 of its Table 1 (219 ROIs)."}
   "1716_1": {protocol: random, analysis: "Analysed in Figure 6I of Moss et al. (2026)."}
 

@@ -27,15 +27,17 @@ from ..session_data import FieldData, RespirationData, TreadmillData
 VALVE_COLUMN_DESCRIPTIONS = dict(
     channel="The olfactometer channel that delivered the odorant.",
     odorant=(
-        "The odorant of the channel, in lower case. 'empty' is the channel without odorant; in the block protocol it "
+        "The odorant of the channel, as configured for the recording, in lower case. 'empty' is the channel without "
+        "odorant; in the block protocol it "
         "is channel 1, which carries the air stream whenever "
         "no odor channel is open. 'mineral oil' is the solvent of the odorants, recorded as 'Empty', which the "
         f"random-order protocol presents like them as the control. '{UNLISTED_ODORANT}' marks another channel that has "
         "no odorant configured for the recording."
     ),
     concentration=(
-        "The concentration of the odorant, recorded with two decimals and without a unit, so 0.0 can "
-        "stand for a value below 0.005. The Methods of Moss et al. (2026) give the odors of the block protocol as 10% "
+        "The concentration of the odorant as a dilution fraction, so 0.1 is a 1:10 dilution, recorded with two "
+        "decimals, so 0.0 can stand for a value below 0.005. The Methods of Moss et al. (2026) give the odors of the "
+        "block protocol as 10% "
         "by volume in mineral oil, recorded as 0.1. Mineral oil, the solvent, is recorded as 0.0. NaN for a channel "
         "without configuration."
     ),
@@ -147,6 +149,28 @@ class Moss2026SegmentationInterface(BaseDataInterface):
                 rois=plane_segmentation.create_roi_table_region(region=slice(None), description="All ROIs."),
             )
         )
+
+        if data.motion_shifts is not None:
+            shifts = np.asarray(data.motion_shifts, dtype="float32")
+            if len(shifts) != len(traces):
+                raise ValueError(
+                    f"{field_name} has {len(shifts)} motion correction shifts but {len(traces)} trace samples."
+                )
+            ophys_module.add(
+                TimeSeries(
+                    name=f"motion_correction_shifts_FOV{data.field}",
+                    description=(
+                        f"Rigid motion correction shift of each frame of FOV{data.field}, in pixels, computed by the "
+                        "processing pipeline against a template image of the field: column 0 is x, along the columns "
+                        "of the field, and column 1 is y, along the rows. The raw imaging in acquisition is not "
+                        f"corrected with these shifts. The shifts of {data.num_motion_outlier_frames} frames that were "
+                        "outliers are already corrected here."
+                    ),
+                    data=shifts,
+                    unit="pixels",
+                    timestamps=timestamps,
+                )
+            )
 
 
 class Moss2026DfOverFInterface(BaseDataInterface):
