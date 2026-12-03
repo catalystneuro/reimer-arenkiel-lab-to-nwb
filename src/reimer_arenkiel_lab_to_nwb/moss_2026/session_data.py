@@ -24,6 +24,10 @@ class FieldData:
     """(columns, rows), the axis order of the raw imaging."""
     correlation_image: np.ndarray
     """(columns, rows), the axis order of the raw imaging."""
+    motion_shifts: np.ndarray | None = None
+    """The rigid motion correction shift of each frame, (frames, 2), in pixels: x along the columns, y along the rows."""
+    num_motion_outlier_frames: int = 0
+    """The number of frames whose shift was an outlier and is already corrected in `motion_shifts`."""
 
 
 @dataclass

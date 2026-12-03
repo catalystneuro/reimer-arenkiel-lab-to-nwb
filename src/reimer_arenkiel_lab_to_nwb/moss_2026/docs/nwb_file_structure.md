@@ -13,6 +13,7 @@ odor clock, from the session start time (in America/Chicago), which is the wall-
 | `processing/ophys/fluorescence/fluorescence_FOV<n>_channel1` | fluorescence of the ROIs of field n, (frames, ROIs) |
 | `processing/ophys/df_over_f/df_over_f_FOV<n>_channel1` | dF/F of the ROIs of field n from the deposit of Moss et al. (2026), in six block-protocol sessions |
 | `processing/ophys/average_images`, `correlation_images` | the average and correlation image of each field, (columns, rows) |
+| `processing/ophys/motion_correction_shifts_FOV<n>` | rigid motion correction shift of each frame of field n, (frames, 2) pixels, x then y |
 | `processing/behavior/treadmill_velocity` | wheel velocity, on the times of the position |
 | `trials` | one row per odor presentation |
 | `intervals/odor_valve_openings` | one row per opening of one olfactometer channel |
@@ -47,7 +48,8 @@ view. The pixel masks of the ROIs give each pixel as (x, y, weight), with x the 
 
 The raw imaging is not motion corrected; the ROIs and summary images come from the lab's pipeline. Over a session
 the raw frames can move against the ROIs by a pixel or two (see
-[Data streams](data_streams.md#segmentation-and-fluorescence)).
+[Data streams](data_streams.md#segmentation-and-fluorescence)). The shifts the pipeline computed for each frame are
+in `motion_correction_shifts_FOV<n>`.
 
 The fluorescence traces are those of the lab's pipeline, not dF/F. Their timestamps link to those of the raw imaging
 of their field when both have the same number of samples. In the block-protocol sessions whose dF/F is in the code and

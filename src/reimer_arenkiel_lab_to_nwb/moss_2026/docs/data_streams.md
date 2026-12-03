@@ -25,6 +25,7 @@ The first group is what Moss et al. (2026) analyses or describes as part of the 
 | ROIs | `processing/ophys/image_segmentation/plane_segmentation_FOV<n>_channel1` | `Moss2026SegmentationInterface` | `meso.Segmentation.Mask` |
 | fluorescence traces | `processing/ophys/fluorescence/fluorescence_FOV<n>_channel1` | `Moss2026SegmentationInterface` | `meso.Fluorescence.Trace` |
 | average and correlation images | `processing/ophys/average_images`, `processing/ophys/correlation_images` | `Moss2026SegmentationInterface` | `meso.SummaryImages` |
+| motion correction shifts | `processing/ophys/motion_correction_shifts_FOV<n>` | `Moss2026SegmentationInterface` | `meso.MotionCorrection` |
 | odor presentations | `trials` | `Moss2026OdorTrialsInterface` | `odor.OdorTrials`, `odor.OdorConfig` |
 | valve openings | `intervals/odor_valve_openings` | `Moss2026OdorTrialsInterface` | `odor.OdorTrials`, `odor.OdorConfig` |
 | wheel position | `acquisition/treadmill_position` | `Moss2026TreadmillInterface` | `treadmill.Treadmill` |
@@ -79,7 +80,13 @@ image:
 
 A pixel is about 5 µm. A shift that changes over the session is the motion of the brain, not an offset of the
 conversion, which cuts each field from the page at whole pixels. To overlay the ROIs on raw frames, register the frames
-to the average image first. The per-frame shifts of the lab's motion correction are not in the files.
+to the average image first.
+
+`processing/ophys/motion_correction_shifts_FOV<n>` holds the rigid shift of each frame that the lab's pipeline
+computed against a template of the field (`x_shifts` and `y_shifts` of `meso.MotionCorrection`), in pixels, with x in
+column 0 and y in column 1. The pipeline computes them once per field, on its correction channel. The shifts of
+frames that were outliers are already corrected in the table, and the description of the series gives their number.
+The raw imaging in the file is not corrected with them.
 
 The traces of `meso.Fluorescence.Trace` are written as they are stored: fluorescence extracted from each ROI, not
 converted to dF/F, filtered or normalized. The paper's analysis converts them to dF/F and median filters them. When

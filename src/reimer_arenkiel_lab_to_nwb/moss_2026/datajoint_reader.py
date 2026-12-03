@@ -33,8 +33,21 @@ def get_schemas() -> SimpleNamespace:
 
 
 def get_session_keys() -> list[dict]:
-    """One key per session: the rows of odor.MesoMatch, which pair an odor recording with a mesoscope scan."""
-    return get_schemas().odor.MesoMatch().fetch("KEY")
+    """One key per session: the rows of odor.MesoMatch, which pair an odor recording with a mesoscope scan.
+
+    Each key holds the odor recording (animal_id, odor_session, recording_idx) and the scan (session, scan_idx).
+    """
+    return get_schemas().odor.MesoMatch.proj("session", "scan_idx").fetch(as_dict=True)
+
+
+def get_scan_key(key: dict) -> dict:
+    """The scan (animal_id, session, scan_idx) that odor.MesoMatch pairs with the odor recording of a key.
+
+    The meso tables are keyed by scan. Restricted by an odor recording alone, they would match every scan of the
+    animal.
+    """
+    session, scan_idx = (get_schemas().odor.MesoMatch & key).fetch1("session", "scan_idx")
+    return dict(animal_id=int(key["animal_id"]), session=int(session), scan_idx=int(scan_idx))
 
 
 def get_scan_folder(key: dict) -> Path:
@@ -45,8 +58,7 @@ def get_scan_folder(key: dict) -> Path:
     """
     from pipeline import experiment
 
-    scan_key = {name: key[name] for name in ("animal_id", "session", "scan_idx")}
-    return Path((experiment.Scan & scan_key).local_filenames_as_wildcard).parent
+    return Path((experiment.Scan & get_scan_key(key)).local_filenames_as_wildcard).parent
 
 
 def get_column_comment(table, attribute: str) -> str:
@@ -94,21 +106,24 @@ def read_session(key: dict) -> SessionData:
     schemas = get_schemas()
     odor, meso = schemas.odor, schemas.meso
     restriction = odor.MesoMatch & key
-    scan_idx, odor_session = restriction.fetch1("scan_idx", "odor_session")
+    odor_session = restriction.fetch1("odor_session")
+    scan_key = get_scan_key(key)
     frame_times = (odor.OdorSync & restriction).fetch1("frame_times")
     subject = (schemas.mice.Mice & key).fetch1()
 
     valve_rows = (odor.OdorTrials & key).join(odor.OdorConfig, left=True).fetch(as_dict=True)
 
     ophys_keys = [
-        ophys_key for ophys_key in (meso.Segmentation & key).fetch("KEY") if ophys_key["channel"] == SEGMENTED_CHANNEL
+        ophys_key
+        for ophys_key in (meso.Segmentation & scan_key).fetch("KEY")
+        if ophys_key["channel"] == SEGMENTED_CHANNEL
     ]
     fields = [read_field(ophys_key) for ophys_key in ophys_keys]
 
     return SessionData(
         animal_id=int(key["animal_id"]),
-        session=int(key["session"]),
-        scan_idx=int(scan_idx),
+        session=scan_key["session"],
+        scan_idx=scan_key["scan_idx"],
         odor_session=int(odor_session),
         frame_times=np.asarray(frame_times, dtype="float64"),
         sex=subject["sex"] if subject["sex"] in ("M", "F") else "U",
@@ -121,12 +136,17 @@ def read_session(key: dict) -> SessionData:
 
 
 def read_field(ophys_key: dict) -> FieldData:
-    """The masks, traces and summary images of one field and channel of meso.Segmentation."""
+    """The masks, traces, summary images and motion correction shifts of one field and channel of meso.Segmentation."""
     meso = get_schemas().meso
     average_image = (meso.SummaryImages.Average & ophys_key).fetch1("average_image")
     correlation_image = (meso.SummaryImages.Correlation & ophys_key).fetch1("correlation_image")
     masks = (meso.Segmentation.Mask & ophys_key).fetch(as_dict=True, order_by="mask_id")
     traces = (meso.Fluorescence.Trace & ophys_key).fetch("trace", order_by="mask_id")
+    # The motion correction of a field is computed once, on the correction channel, for every channel of the field.
+    motion_key = {name: ophys_key[name] for name in ("animal_id", "session", "scan_idx", "pipe_version", "field")}
+    x_shifts, y_shifts, outlier_frames = (meso.MotionCorrection & motion_key).fetch1(
+        "x_shifts", "y_shifts", "outlier_frames"
+    )
     return FieldData(
         field=int(ophys_key["field"]),
         channel=int(ophys_key["channel"]),
@@ -137,6 +157,8 @@ def read_field(ophys_key: dict) -> FieldData:
         traces=np.vstack(traces).T,
         average_image=average_image.T,
         correlation_image=correlation_image.T,
+        motion_shifts=np.column_stack([np.ravel(x_shifts), np.ravel(y_shifts)]).astype("float64"),
+        num_motion_outlier_frames=int(np.count_nonzero(outlier_frames)),
     )
 
 
@@ -145,7 +167,8 @@ def read_treadmill(restriction, odor_frame_times: np.ndarray) -> TreadmillData |
 
     One line fitted to the frame times of stimulus.BehaviorSync against those of odor.OdorSync maps the times, as for
     the behavior rig streams (``fit_clock_mapping``), so the samples before the first and after the last frame follow
-    the same line.
+    the same line. The table stores no time for the first samples of a recording (31 to 76 in the dataset), whose
+    position is 0 and velocity NaN; they are left out.
     """
     schemas = get_schemas()
     treadmill_table = schemas.treadmill.Treadmill
@@ -155,11 +178,13 @@ def read_treadmill(restriction, odor_frame_times: np.ndarray) -> TreadmillData |
     times, velocity, position = (treadmill_table & restriction).fetch1(
         "treadmill_time", "treadmill_vel", "treadmill_raw"
     )
+    times = np.ravel(times).astype("float64")
+    has_time = ~np.isnan(times)
     slope, intercept = fit_clock_mapping(behavior_frame_times, odor_frame_times)
     return TreadmillData(
-        position=np.asarray(position),
-        velocity=np.asarray(velocity),
-        timestamps=slope * np.asarray(times, dtype="float64") + intercept,
+        position=np.ravel(position)[has_time],
+        velocity=np.ravel(velocity)[has_time],
+        timestamps=slope * times[has_time] + intercept,
         position_description=(
             "Running wheel position in encoder counts, from the start of the recording "
             f"({get_column_comment(treadmill_table, 'treadmill_raw')})."
